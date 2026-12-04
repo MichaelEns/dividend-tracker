@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-03T15:05:19+00:00",
-  "asOfDate": "2026-12-03",
+  "generatedAt": "2026-12-04T20:55:33+00:00",
+  "asOfDate": "2026-12-04",
   "version": "1.0.0",
   "horizonYears": 3,
   "sources": [
@@ -15,12 +15,12 @@
       "name": "Microsoft Corporation",
       "kind": "equity",
       "notes": "Declares ~3 months ahead. Historically raises the dividend with the September declaration (first raised payment has a November ex-date).",
-      "price": 467.83,
+      "price": 449.85,
       "currency": "USD",
       "cadence": "quarterly",
       "cadenceDays": 91,
       "trailing12m": 3.71,
-      "yieldPct": 0.793,
+      "yieldPct": 0.8247,
       "growthRate": 0.10219,
       "warnings": [],
       "distributions": [
@@ -458,14 +458,14 @@
         },
         {
           "symbol": "MSFT",
-          "ex_date": "2027-02-17",
+          "ex_date": "2027-02-18",
           "amount": 0.98,
-          "status": "projected",
+          "status": "announced",
           "kind": "income",
           "pay_date": "2027-03-11",
-          "source": "projection",
-          "confidence": 0.828,
-          "basis": "Held flat at the latest declared rate, with a 9.7% annual raise applied each Nov"
+          "record_date": "2027-02-18",
+          "declared_date": "2026-12-02",
+          "source": "Nasdaq (declared)"
         },
         {
           "symbol": "MSFT",
@@ -475,7 +475,7 @@
           "kind": "income",
           "pay_date": "2027-06-08",
           "source": "projection",
-          "confidence": 0.802,
+          "confidence": 0.803,
           "basis": "Held flat at the latest declared rate, with a 9.7% annual raise applied each Nov"
         },
         {
@@ -508,7 +508,7 @@
           "kind": "income",
           "pay_date": "2028-03-10",
           "source": "projection",
-          "confidence": 0.728,
+          "confidence": 0.729,
           "basis": "Held flat at the latest declared rate, with a 9.7% annual raise applied each Nov"
         },
         {
@@ -563,7 +563,7 @@
           "kind": "income",
           "pay_date": "2029-06-07",
           "source": "projection",
-          "confidence": 0.621,
+          "confidence": 0.622,
           "basis": "Held flat at the latest declared rate, with a 9.7% annual raise applied each Nov"
         },
         {
@@ -595,12 +595,12 @@
       "name": "Fidelity 500 Index Fund",
       "kind": "fund",
       "notes": "Income distributions in Apr/Jul/Oct/Dec. Yahoo folds any capital-gain distribution into the same stream.",
-      "price": 257.61,
+      "price": 257.8,
       "currency": "USD",
       "cadence": "quarterly",
       "cadenceDays": 91,
       "trailing12m": 2.801,
-      "yieldPct": 1.0873,
+      "yieldPct": 1.0865,
       "growthRate": 0.04129,
       "warnings": [
         "No public feed publishes announced distributions for open-end mutual funds. Future rows are projections until you add the published figure to config/announced.json.",
@@ -1153,7 +1153,7 @@
           "pay_date": "2027-10-05",
           "pay_date_estimated": true,
           "source": "projection",
-          "confidence": 0.75,
+          "confidence": 0.751,
           "basis": "Oct 2026 distribution of $0.7130/share grown +4.1%/yr"
         },
         {
@@ -1201,7 +1201,7 @@
           "pay_date": "2028-10-04",
           "pay_date_estimated": true,
           "source": "projection",
-          "confidence": 0.66,
+          "confidence": 0.661,
           "basis": "Oct 2026 distribution of $0.7130/share grown +4.1%/yr"
         },
         {
@@ -1259,12 +1259,12 @@
       "name": "Fidelity Total Market Index Fund",
       "kind": "fund",
       "notes": "Income distributions in Apr and Dec; December typically also carries the capital-gain distribution.",
-      "price": 204.31,
+      "price": 204.57,
       "currency": "USD",
       "cadence": "semiannual",
       "cadenceDays": 119,
       "trailing12m": 1.95,
-      "yieldPct": 0.9544,
+      "yieldPct": 0.9532,
       "growthRate": 0.02851,
       "warnings": [
         "No public feed publishes announced distributions for open-end mutual funds. Future rows are projections until you add the published figure to config/announced.json.",
