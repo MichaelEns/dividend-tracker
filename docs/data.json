@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-05T20:35:25+00:00",
-  "asOfDate": "2026-12-05",
+  "generatedAt": "2026-12-06T20:36:50+00:00",
+  "asOfDate": "2026-12-06",
   "version": "1.0.0",
   "horizonYears": 3,
   "sources": [
@@ -497,7 +497,7 @@
           "kind": "income",
           "pay_date": "2027-12-13",
           "source": "projection",
-          "confidence": 0.752,
+          "confidence": 0.753,
           "basis": "Held flat at the latest declared rate, with a 9.7% annual raise applied each Nov"
         },
         {
@@ -585,7 +585,7 @@
           "kind": "income",
           "pay_date": "2029-12-11",
           "source": "projection",
-          "confidence": 0.582,
+          "confidence": 0.583,
           "basis": "Held flat at the latest declared rate, with a 9.7% annual raise applied each Nov"
         }
       ]
@@ -1141,7 +1141,7 @@
           "pay_date": "2027-07-09",
           "pay_date_estimated": true,
           "source": "projection",
-          "confidence": 0.811,
+          "confidence": 0.812,
           "basis": "Jul 2026 distribution of $0.6950/share grown +4.1%/yr"
         },
         {
@@ -1177,7 +1177,7 @@
           "pay_date": "2028-04-06",
           "pay_date_estimated": true,
           "source": "projection",
-          "confidence": 0.666,
+          "confidence": 0.667,
           "basis": "Apr 2026 distribution of $0.6680/share grown +4.1%/yr"
         },
         {
@@ -1601,7 +1601,7 @@
           "pay_date": "2029-04-12",
           "pay_date_estimated": true,
           "source": "projection",
-          "confidence": 0.46,
+          "confidence": 0.461,
           "basis": "Apr 2026 distribution of $0.1640/share grown +2.9%/yr"
         }
       ]
