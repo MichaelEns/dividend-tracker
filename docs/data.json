@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-13T04:33:21+00:00",
-  "asOfDate": "2026-12-13",
+  "generatedAt": "2026-12-14T03:48:37+00:00",
+  "asOfDate": "2026-12-14",
   "version": "1.0.0",
   "horizonYears": 3,
   "sources": [
@@ -486,7 +486,7 @@
           "kind": "income",
           "pay_date": "2027-09-09",
           "source": "projection",
-          "confidence": 0.779,
+          "confidence": 0.78,
           "basis": "Held flat at the latest declared rate, with a 9.7% annual raise applied each Nov"
         },
         {
@@ -497,7 +497,7 @@
           "kind": "income",
           "pay_date": "2027-12-13",
           "source": "projection",
-          "confidence": 0.754,
+          "confidence": 0.755,
           "basis": "Held flat at the latest declared rate, with a 9.7% annual raise applied each Nov"
         },
         {
@@ -541,7 +541,7 @@
           "kind": "income",
           "pay_date": "2028-12-12",
           "source": "projection",
-          "confidence": 0.663,
+          "confidence": 0.664,
           "basis": "Held flat at the latest declared rate, with a 9.7% annual raise applied each Nov"
         },
         {
@@ -552,7 +552,7 @@
           "kind": "income",
           "pay_date": "2029-03-12",
           "source": "projection",
-          "confidence": 0.643,
+          "confidence": 0.644,
           "basis": "Held flat at the latest declared rate, with a 9.7% annual raise applied each Nov"
         },
         {
@@ -1177,7 +1177,7 @@
           "pay_date": "2028-04-06",
           "pay_date_estimated": true,
           "source": "projection",
-          "confidence": 0.668,
+          "confidence": 0.669,
           "basis": "Apr 2026 distribution of $0.6680/share grown +4.1%/yr"
         },
         {
@@ -1249,7 +1249,7 @@
           "pay_date": "2029-10-04",
           "pay_date_estimated": true,
           "source": "projection",
-          "confidence": 0.583,
+          "confidence": 0.584,
           "basis": "Oct 2026 distribution of $0.7130/share grown +4.1%/yr"
         }
       ]
@@ -1565,7 +1565,7 @@
           "pay_date": "2027-12-21",
           "pay_date_estimated": true,
           "source": "projection",
-          "confidence": 0.421,
+          "confidence": 0.422,
           "basis": "Dec 2025 distribution of $1.7860/share grown +2.9%/yr"
         },
         {
