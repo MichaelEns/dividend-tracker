@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-16T21:08:35+00:00",
-  "asOfDate": "2026-12-16",
+  "generatedAt": "2026-12-17T17:59:41+00:00",
+  "asOfDate": "2026-12-17",
   "version": "1.0.0",
   "horizonYears": 3,
   "sources": [
@@ -15,14 +15,16 @@
       "name": "Microsoft Corporation",
       "kind": "equity",
       "notes": "Declares ~3 months ahead. Historically raises the dividend with the September declaration (first raised payment has a November ex-date).",
-      "price": 422.29,
+      "price": 440.35,
       "currency": "USD",
       "cadence": "quarterly",
       "cadenceDays": 91,
       "trailing12m": 3.71,
-      "yieldPct": 0.8785,
+      "yieldPct": 0.8425,
       "growthRate": 0.10219,
-      "warnings": [],
+      "warnings": [
+        "No pay dates were available for this symbol, so rows show the ex-date instead."
+      ],
       "distributions": [
         {
           "symbol": "MSFT",
@@ -30,7 +32,7 @@
           "amount": 0.31,
           "status": "paid",
           "kind": "income",
-          "pay_date": "2015-03-12",
+          "pay_date": null,
           "source": "Yahoo Finance"
         },
         {
@@ -39,7 +41,7 @@
           "amount": 0.31,
           "status": "paid",
           "kind": "income",
-          "pay_date": "2015-06-11",
+          "pay_date": null,
           "source": "Yahoo Finance"
         },
         {
@@ -48,7 +50,7 @@
           "amount": 0.31,
           "status": "paid",
           "kind": "income",
-          "pay_date": "2015-09-10",
+          "pay_date": null,
           "source": "Yahoo Finance"
         },
         {
@@ -57,7 +59,7 @@
           "amount": 0.36,
           "status": "paid",
           "kind": "income",
-          "pay_date": "2015-12-10",
+          "pay_date": null,
           "source": "Yahoo Finance"
         },
         {
@@ -66,7 +68,7 @@
           "amount": 0.36,
           "status": "paid",
           "kind": "income",
-          "pay_date": "2016-03-10",
+          "pay_date": null,
           "source": "Yahoo Finance"
         },
         {
@@ -75,7 +77,7 @@
           "amount": 0.36,
           "status": "paid",
           "kind": "income",
-          "pay_date": "2016-06-09",
+          "pay_date": null,
           "source": "Yahoo Finance"
         },
         {
@@ -84,7 +86,7 @@
           "amount": 0.36,
           "status": "paid",
           "kind": "income",
-          "pay_date": "2016-09-08",
+          "pay_date": null,
           "source": "Yahoo Finance"
         },
         {
@@ -93,7 +95,7 @@
           "amount": 0.39,
           "status": "paid",
           "kind": "income",
-          "pay_date": "2016-12-08",
+          "pay_date": null,
           "source": "Yahoo Finance"
         },
         {
@@ -102,7 +104,7 @@
           "amount": 0.39,
           "status": "paid",
           "kind": "income",
-          "pay_date": "2017-03-09",
+          "pay_date": null,
           "source": "Yahoo Finance"
         },
         {
@@ -111,7 +113,7 @@
           "amount": 0.39,
           "status": "paid",
           "kind": "income",
-          "pay_date": "2017-06-08",
+          "pay_date": null,
           "source": "Yahoo Finance"
         },
         {
@@ -120,7 +122,7 @@
           "amount": 0.39,
           "status": "paid",
           "kind": "income",
-          "pay_date": "2017-09-14",
+          "pay_date": null,
           "source": "Yahoo Finance"
         },
         {
@@ -129,7 +131,7 @@
           "amount": 0.42,
           "status": "paid",
           "kind": "income",
-          "pay_date": "2017-12-14",
+          "pay_date": null,
           "source": "Yahoo Finance"
         },
         {
@@ -138,7 +140,7 @@
           "amount": 0.42,
           "status": "paid",
           "kind": "income",
-          "pay_date": "2018-03-08",
+          "pay_date": null,
           "source": "Yahoo Finance"
         },
         {
@@ -147,7 +149,7 @@
           "amount": 0.42,
           "status": "paid",
           "kind": "income",
-          "pay_date": "2018-06-14",
+          "pay_date": null,
           "source": "Yahoo Finance"
         },
         {
@@ -156,7 +158,7 @@
           "amount": 0.42,
           "status": "paid",
           "kind": "income",
-          "pay_date": "2018-09-13",
+          "pay_date": null,
           "source": "Yahoo Finance"
         },
         {
@@ -165,7 +167,7 @@
           "amount": 0.46,
           "status": "paid",
           "kind": "income",
-          "pay_date": "2018-12-13",
+          "pay_date": null,
           "source": "Yahoo Finance"
         },
         {
@@ -174,7 +176,7 @@
           "amount": 0.46,
           "status": "paid",
           "kind": "income",
-          "pay_date": "2019-03-14",
+          "pay_date": null,
           "source": "Yahoo Finance"
         },
         {
@@ -183,7 +185,7 @@
           "amount": 0.46,
           "status": "paid",
           "kind": "income",
-          "pay_date": "2019-06-13",
+          "pay_date": null,
           "source": "Yahoo Finance"
         },
         {
@@ -192,7 +194,7 @@
           "amount": 0.46,
           "status": "paid",
           "kind": "income",
-          "pay_date": "2019-09-12",
+          "pay_date": null,
           "source": "Yahoo Finance"
         },
         {
@@ -201,7 +203,7 @@
           "amount": 0.51,
           "status": "paid",
           "kind": "income",
-          "pay_date": "2019-12-12",
+          "pay_date": null,
           "source": "Yahoo Finance"
         },
         {
@@ -210,7 +212,7 @@
           "amount": 0.51,
           "status": "paid",
           "kind": "income",
-          "pay_date": "2020-03-12",
+          "pay_date": null,
           "source": "Yahoo Finance"
         },
         {
@@ -219,7 +221,7 @@
           "amount": 0.51,
           "status": "paid",
           "kind": "income",
-          "pay_date": "2020-06-11",
+          "pay_date": null,
           "source": "Yahoo Finance"
         },
         {
@@ -228,7 +230,7 @@
           "amount": 0.51,
           "status": "paid",
           "kind": "income",
-          "pay_date": "2020-09-10",
+          "pay_date": null,
           "source": "Yahoo Finance"
         },
         {
@@ -237,7 +239,7 @@
           "amount": 0.56,
           "status": "paid",
           "kind": "income",
-          "pay_date": "2020-12-10",
+          "pay_date": null,
           "source": "Yahoo Finance"
         },
         {
@@ -246,7 +248,7 @@
           "amount": 0.56,
           "status": "paid",
           "kind": "income",
-          "pay_date": "2021-03-11",
+          "pay_date": null,
           "source": "Yahoo Finance"
         },
         {
@@ -255,7 +257,7 @@
           "amount": 0.56,
           "status": "paid",
           "kind": "income",
-          "pay_date": "2021-06-10",
+          "pay_date": null,
           "source": "Yahoo Finance"
         },
         {
@@ -264,7 +266,7 @@
           "amount": 0.56,
           "status": "paid",
           "kind": "income",
-          "pay_date": "2021-09-09",
+          "pay_date": null,
           "source": "Yahoo Finance"
         },
         {
@@ -273,7 +275,7 @@
           "amount": 0.62,
           "status": "paid",
           "kind": "income",
-          "pay_date": "2021-12-09",
+          "pay_date": null,
           "source": "Yahoo Finance"
         },
         {
@@ -282,7 +284,7 @@
           "amount": 0.62,
           "status": "paid",
           "kind": "income",
-          "pay_date": "2022-03-10",
+          "pay_date": null,
           "source": "Yahoo Finance"
         },
         {
@@ -291,7 +293,7 @@
           "amount": 0.62,
           "status": "paid",
           "kind": "income",
-          "pay_date": "2022-06-09",
+          "pay_date": null,
           "source": "Yahoo Finance"
         },
         {
@@ -300,7 +302,7 @@
           "amount": 0.62,
           "status": "paid",
           "kind": "income",
-          "pay_date": "2022-09-08",
+          "pay_date": null,
           "source": "Yahoo Finance"
         },
         {
@@ -309,7 +311,7 @@
           "amount": 0.68,
           "status": "paid",
           "kind": "income",
-          "pay_date": "2022-12-08",
+          "pay_date": null,
           "source": "Yahoo Finance"
         },
         {
@@ -318,7 +320,7 @@
           "amount": 0.68,
           "status": "paid",
           "kind": "income",
-          "pay_date": "2023-03-09",
+          "pay_date": null,
           "source": "Yahoo Finance"
         },
         {
@@ -327,7 +329,7 @@
           "amount": 0.68,
           "status": "paid",
           "kind": "income",
-          "pay_date": "2023-06-08",
+          "pay_date": null,
           "source": "Yahoo Finance"
         },
         {
@@ -336,7 +338,7 @@
           "amount": 0.68,
           "status": "paid",
           "kind": "income",
-          "pay_date": "2023-09-14",
+          "pay_date": null,
           "source": "Yahoo Finance"
         },
         {
@@ -345,7 +347,7 @@
           "amount": 0.75,
           "status": "paid",
           "kind": "income",
-          "pay_date": "2023-12-14",
+          "pay_date": null,
           "source": "Yahoo Finance"
         },
         {
@@ -354,7 +356,7 @@
           "amount": 0.75,
           "status": "paid",
           "kind": "income",
-          "pay_date": "2024-03-14",
+          "pay_date": null,
           "source": "Yahoo Finance"
         },
         {
@@ -363,7 +365,7 @@
           "amount": 0.75,
           "status": "paid",
           "kind": "income",
-          "pay_date": "2024-06-13",
+          "pay_date": null,
           "source": "Yahoo Finance"
         },
         {
@@ -372,7 +374,7 @@
           "amount": 0.75,
           "status": "paid",
           "kind": "income",
-          "pay_date": "2024-09-12",
+          "pay_date": null,
           "source": "Yahoo Finance"
         },
         {
@@ -381,7 +383,7 @@
           "amount": 0.83,
           "status": "paid",
           "kind": "income",
-          "pay_date": "2024-12-12",
+          "pay_date": null,
           "source": "Yahoo Finance"
         },
         {
@@ -390,7 +392,7 @@
           "amount": 0.83,
           "status": "paid",
           "kind": "income",
-          "pay_date": "2025-03-13",
+          "pay_date": null,
           "source": "Yahoo Finance"
         },
         {
@@ -399,7 +401,7 @@
           "amount": 0.83,
           "status": "paid",
           "kind": "income",
-          "pay_date": "2025-06-12",
+          "pay_date": null,
           "source": "Yahoo Finance"
         },
         {
@@ -408,7 +410,7 @@
           "amount": 0.83,
           "status": "paid",
           "kind": "income",
-          "pay_date": "2025-09-11",
+          "pay_date": null,
           "source": "Yahoo Finance"
         },
         {
@@ -417,7 +419,7 @@
           "amount": 0.91,
           "status": "paid",
           "kind": "income",
-          "pay_date": "2025-12-11",
+          "pay_date": null,
           "source": "Yahoo Finance"
         },
         {
@@ -426,7 +428,7 @@
           "amount": 0.91,
           "status": "paid",
           "kind": "income",
-          "pay_date": "2026-03-12",
+          "pay_date": null,
           "source": "Yahoo Finance"
         },
         {
@@ -435,7 +437,7 @@
           "amount": 0.91,
           "status": "paid",
           "kind": "income",
-          "pay_date": "2026-06-11",
+          "pay_date": null,
           "source": "Yahoo Finance"
         },
         {
@@ -444,7 +446,7 @@
           "amount": 0.91,
           "status": "paid",
           "kind": "income",
-          "pay_date": "2026-09-10",
+          "pay_date": null,
           "source": "Yahoo Finance"
         },
         {
@@ -453,19 +455,19 @@
           "amount": 0.98,
           "status": "paid",
           "kind": "income",
-          "pay_date": "2026-12-10",
+          "pay_date": null,
           "source": "Yahoo Finance"
         },
         {
           "symbol": "MSFT",
-          "ex_date": "2027-02-18",
+          "ex_date": "2027-02-17",
           "amount": 0.98,
-          "status": "announced",
+          "status": "projected",
           "kind": "income",
-          "pay_date": "2027-03-11",
-          "record_date": "2027-02-18",
-          "declared_date": "2026-12-02",
-          "source": "Nasdaq (declared)"
+          "pay_date": null,
+          "source": "projection",
+          "confidence": 0.832,
+          "basis": "Held flat at the latest declared rate, with a 9.7% annual raise applied each Nov"
         },
         {
           "symbol": "MSFT",
@@ -473,7 +475,7 @@
           "amount": 0.98,
           "status": "projected",
           "kind": "income",
-          "pay_date": "2027-06-08",
+          "pay_date": null,
           "source": "projection",
           "confidence": 0.806,
           "basis": "Held flat at the latest declared rate, with a 9.7% annual raise applied each Nov"
@@ -484,7 +486,7 @@
           "amount": 0.98,
           "status": "projected",
           "kind": "income",
-          "pay_date": "2027-09-09",
+          "pay_date": null,
           "source": "projection",
           "confidence": 0.78,
           "basis": "Held flat at the latest declared rate, with a 9.7% annual raise applied each Nov"
@@ -495,7 +497,7 @@
           "amount": 1.075459,
           "status": "projected",
           "kind": "income",
-          "pay_date": "2027-12-13",
+          "pay_date": null,
           "source": "projection",
           "confidence": 0.755,
           "basis": "Held flat at the latest declared rate, with a 9.7% annual raise applied each Nov"
@@ -506,7 +508,7 @@
           "amount": 1.075459,
           "status": "projected",
           "kind": "income",
-          "pay_date": "2028-03-10",
+          "pay_date": null,
           "source": "projection",
           "confidence": 0.732,
           "basis": "Held flat at the latest declared rate, with a 9.7% annual raise applied each Nov"
@@ -517,9 +519,9 @@
           "amount": 1.075459,
           "status": "projected",
           "kind": "income",
-          "pay_date": "2028-06-07",
+          "pay_date": null,
           "source": "projection",
-          "confidence": 0.709,
+          "confidence": 0.71,
           "basis": "Held flat at the latest declared rate, with a 9.7% annual raise applied each Nov"
         },
         {
@@ -528,9 +530,9 @@
           "amount": 1.075459,
           "status": "projected",
           "kind": "income",
-          "pay_date": "2028-09-11",
+          "pay_date": null,
           "source": "projection",
-          "confidence": 0.686,
+          "confidence": 0.687,
           "basis": "Held flat at the latest declared rate, with a 9.7% annual raise applied each Nov"
         },
         {
@@ -539,7 +541,7 @@
           "amount": 1.180215,
           "status": "projected",
           "kind": "income",
-          "pay_date": "2028-12-12",
+          "pay_date": null,
           "source": "projection",
           "confidence": 0.664,
           "basis": "Held flat at the latest declared rate, with a 9.7% annual raise applied each Nov"
@@ -550,7 +552,7 @@
           "amount": 1.180215,
           "status": "projected",
           "kind": "income",
-          "pay_date": "2029-03-12",
+          "pay_date": null,
           "source": "projection",
           "confidence": 0.644,
           "basis": "Held flat at the latest declared rate, with a 9.7% annual raise applied each Nov"
@@ -561,7 +563,7 @@
           "amount": 1.180215,
           "status": "projected",
           "kind": "income",
-          "pay_date": "2029-06-07",
+          "pay_date": null,
           "source": "projection",
           "confidence": 0.624,
           "basis": "Held flat at the latest declared rate, with a 9.7% annual raise applied each Nov"
@@ -572,7 +574,7 @@
           "amount": 1.180215,
           "status": "projected",
           "kind": "income",
-          "pay_date": "2029-09-10",
+          "pay_date": null,
           "source": "projection",
           "confidence": 0.604,
           "basis": "Held flat at the latest declared rate, with a 9.7% annual raise applied each Nov"
@@ -583,7 +585,7 @@
           "amount": 1.295176,
           "status": "projected",
           "kind": "income",
-          "pay_date": "2029-12-11",
+          "pay_date": null,
           "source": "projection",
           "confidence": 0.585,
           "basis": "Held flat at the latest declared rate, with a 9.7% annual raise applied each Nov"
@@ -595,29 +597,19 @@
       "name": "Fidelity 500 Index Fund",
       "kind": "fund",
       "notes": "Income distributions in Apr/Jul/Oct/Dec. Yahoo folds any capital-gain distribution into the same stream.",
-      "price": 240.08,
+      "price": 242.9,
       "currency": "USD",
       "cadence": "quarterly",
       "cadenceDays": 91,
       "trailing12m": 2.801,
-      "yieldPct": 1.1667,
-      "growthRate": 0.04129,
+      "yieldPct": 1.1531,
+      "growthRate": 0.0071,
       "warnings": [
         "No public feed publishes announced distributions for open-end mutual funds. Future rows are projections until you add the published figure to config/announced.json.",
         "The data provider folds capital-gain distributions into the same stream as income, so a large December figure normally includes both.",
         "Pay dates for this fund are estimated as the next business day after the ex-date, because no free feed publishes them. Add a pay_date to config/announced.json to pin down any that matter."
       ],
       "distributions": [
-        {
-          "symbol": "FXAIX",
-          "ex_date": "2014-12-19",
-          "amount": 0.556,
-          "status": "paid",
-          "kind": "income",
-          "pay_date": "2014-12-22",
-          "pay_date_estimated": true,
-          "source": "Yahoo Finance"
-        },
         {
           "symbol": "FXAIX",
           "ex_date": "2015-04-01",
@@ -1110,147 +1102,135 @@
         },
         {
           "symbol": "FXAIX",
-          "ex_date": "2026-12-17",
-          "amount": 0.754935,
-          "status": "projected",
-          "kind": "distribution",
-          "pay_date": "2026-12-18",
-          "pay_date_estimated": true,
-          "source": "projection",
-          "confidence": 0.846,
-          "basis": "Dec 2025 distribution of $0.7250/share grown +4.1%/yr"
-        },
-        {
-          "symbol": "FXAIX",
           "ex_date": "2027-04-05",
-          "amount": 0.695582,
+          "amount": 0.672742,
           "status": "projected",
           "kind": "distribution",
           "pay_date": "2027-04-06",
           "pay_date_estimated": true,
           "source": "projection",
-          "confidence": 0.76,
-          "basis": "Apr 2026 distribution of $0.6680/share grown +4.1%/yr"
+          "confidence": 0.761,
+          "basis": "Apr 2026 distribution of $0.6680/share grown +0.7%/yr"
         },
         {
           "symbol": "FXAIX",
           "ex_date": "2027-07-08",
-          "amount": 0.723696,
+          "amount": 0.699933,
           "status": "projected",
           "kind": "distribution",
           "pay_date": "2027-07-09",
           "pay_date_estimated": true,
           "source": "projection",
           "confidence": 0.815,
-          "basis": "Jul 2026 distribution of $0.6950/share grown +4.1%/yr"
+          "basis": "Jul 2026 distribution of $0.6950/share grown +0.7%/yr"
         },
         {
           "symbol": "FXAIX",
           "ex_date": "2027-10-04",
-          "amount": 0.74244,
+          "amount": 0.718061,
           "status": "projected",
           "kind": "distribution",
           "pay_date": "2027-10-05",
           "pay_date_estimated": true,
           "source": "projection",
           "confidence": 0.754,
-          "basis": "Oct 2026 distribution of $0.7130/share grown +4.1%/yr"
+          "basis": "Oct 2026 distribution of $0.7130/share grown +0.7%/yr"
         },
         {
           "symbol": "FXAIX",
           "ex_date": "2027-12-17",
-          "amount": 0.786106,
+          "amount": 0.735329,
           "status": "projected",
           "kind": "distribution",
           "pay_date": "2027-12-20",
           "pay_date_estimated": true,
           "source": "projection",
-          "confidence": 0.744,
-          "basis": "Dec 2025 distribution of $0.7250/share grown +4.1%/yr"
+          "confidence": 0.745,
+          "basis": "Dec 2025 distribution of $0.7250/share grown +0.7%/yr"
         },
         {
           "symbol": "FXAIX",
           "ex_date": "2028-04-05",
-          "amount": 0.724302,
+          "amount": 0.677517,
           "status": "projected",
           "kind": "distribution",
           "pay_date": "2028-04-06",
           "pay_date_estimated": true,
           "source": "projection",
           "confidence": 0.669,
-          "basis": "Apr 2026 distribution of $0.6680/share grown +4.1%/yr"
+          "basis": "Apr 2026 distribution of $0.6680/share grown +0.7%/yr"
         },
         {
           "symbol": "FXAIX",
           "ex_date": "2028-07-07",
-          "amount": 0.753578,
+          "amount": 0.704901,
           "status": "projected",
           "kind": "distribution",
           "pay_date": "2028-07-10",
           "pay_date_estimated": true,
           "source": "projection",
           "confidence": 0.717,
-          "basis": "Jul 2026 distribution of $0.6950/share grown +4.1%/yr"
+          "basis": "Jul 2026 distribution of $0.6950/share grown +0.7%/yr"
         },
         {
           "symbol": "FXAIX",
           "ex_date": "2028-10-03",
-          "amount": 0.773095,
+          "amount": 0.723158,
           "status": "projected",
           "kind": "distribution",
           "pay_date": "2028-10-04",
           "pay_date_estimated": true,
           "source": "projection",
-          "confidence": 0.663,
-          "basis": "Oct 2026 distribution of $0.7130/share grown +4.1%/yr"
+          "confidence": 0.664,
+          "basis": "Oct 2026 distribution of $0.7130/share grown +0.7%/yr"
         },
         {
           "symbol": "FXAIX",
           "ex_date": "2028-12-18",
-          "amount": 0.818564,
+          "amount": 0.740548,
           "status": "projected",
           "kind": "distribution",
           "pay_date": "2028-12-19",
           "pay_date_estimated": true,
           "source": "projection",
           "confidence": 0.655,
-          "basis": "Dec 2025 distribution of $0.7250/share grown +4.1%/yr"
+          "basis": "Dec 2025 distribution of $0.7250/share grown +0.7%/yr"
         },
         {
           "symbol": "FXAIX",
           "ex_date": "2029-04-05",
-          "amount": 0.754208,
+          "amount": 0.682326,
           "status": "projected",
           "kind": "distribution",
           "pay_date": "2029-04-06",
           "pay_date_estimated": true,
           "source": "projection",
           "confidence": 0.589,
-          "basis": "Apr 2026 distribution of $0.6680/share grown +4.1%/yr"
+          "basis": "Apr 2026 distribution of $0.6680/share grown +0.7%/yr"
         },
         {
           "symbol": "FXAIX",
           "ex_date": "2029-07-09",
-          "amount": 0.784693,
+          "amount": 0.709905,
           "status": "projected",
           "kind": "distribution",
           "pay_date": "2029-07-10",
           "pay_date_estimated": true,
           "source": "projection",
-          "confidence": 0.63,
-          "basis": "Jul 2026 distribution of $0.6950/share grown +4.1%/yr"
+          "confidence": 0.631,
+          "basis": "Jul 2026 distribution of $0.6950/share grown +0.7%/yr"
         },
         {
           "symbol": "FXAIX",
           "ex_date": "2029-10-03",
-          "amount": 0.805016,
+          "amount": 0.728291,
           "status": "projected",
           "kind": "distribution",
           "pay_date": "2029-10-04",
           "pay_date_estimated": true,
           "source": "projection",
           "confidence": 0.584,
-          "basis": "Oct 2026 distribution of $0.7130/share grown +4.1%/yr"
+          "basis": "Oct 2026 distribution of $0.7130/share grown +0.7%/yr"
         }
       ]
     },
@@ -1259,29 +1239,19 @@
       "name": "Fidelity Total Market Index Fund",
       "kind": "fund",
       "notes": "Income distributions in Apr and Dec; December typically also carries the capital-gain distribution.",
-      "price": 190.69,
+      "price": 192.86,
       "currency": "USD",
       "cadence": "semiannual",
       "cadenceDays": 119,
       "trailing12m": 1.95,
-      "yieldPct": 1.0226,
-      "growthRate": 0.02851,
+      "yieldPct": 1.0111,
+      "growthRate": 0.01932,
       "warnings": [
         "No public feed publishes announced distributions for open-end mutual funds. Future rows are projections until you add the published figure to config/announced.json.",
         "The data provider folds capital-gain distributions into the same stream as income, so a large December figure normally includes both.",
         "Pay dates for this fund are estimated as the next business day after the ex-date, because no free feed publishes them. Add a pay_date to config/announced.json to pin down any that matter."
       ],
       "distributions": [
-        {
-          "symbol": "FSKAX",
-          "ex_date": "2014-12-19",
-          "amount": 0.828,
-          "status": "paid",
-          "kind": "income",
-          "pay_date": "2014-12-22",
-          "pay_date_estimated": true,
-          "source": "Yahoo Finance"
-        },
         {
           "symbol": "FSKAX",
           "ex_date": "2015-04-10",
@@ -1535,74 +1505,74 @@
         {
           "symbol": "FSKAX",
           "ex_date": "2026-12-18",
-          "amount": 1.836919,
+          "amount": 1.82051,
           "status": "projected",
           "kind": "distribution",
           "pay_date": "2026-12-21",
           "pay_date_estimated": true,
           "source": "projection",
           "confidence": 0.48,
-          "basis": "Dec 2025 distribution of $1.7860/share grown +2.9%/yr"
+          "basis": "Dec 2025 distribution of $1.7860/share grown +1.9%/yr"
         },
         {
           "symbol": "FSKAX",
           "ex_date": "2027-04-12",
-          "amount": 0.168676,
+          "amount": 0.167169,
           "status": "projected",
           "kind": "distribution",
           "pay_date": "2027-04-13",
           "pay_date_estimated": true,
           "source": "projection",
           "confidence": 0.597,
-          "basis": "Apr 2026 distribution of $0.1640/share grown +2.9%/yr"
+          "basis": "Apr 2026 distribution of $0.1640/share grown +1.9%/yr"
         },
         {
           "symbol": "FSKAX",
           "ex_date": "2027-12-20",
-          "amount": 1.889289,
+          "amount": 1.855687,
           "status": "projected",
           "kind": "distribution",
           "pay_date": "2027-12-21",
           "pay_date_estimated": true,
           "source": "projection",
           "confidence": 0.422,
-          "basis": "Dec 2025 distribution of $1.7860/share grown +2.9%/yr"
+          "basis": "Dec 2025 distribution of $1.7860/share grown +1.9%/yr"
         },
         {
           "symbol": "FSKAX",
           "ex_date": "2028-04-11",
-          "amount": 0.173485,
+          "amount": 0.170399,
           "status": "projected",
           "kind": "distribution",
           "pay_date": "2028-04-12",
           "pay_date_estimated": true,
           "source": "projection",
           "confidence": 0.525,
-          "basis": "Apr 2026 distribution of $0.1640/share grown +2.9%/yr"
+          "basis": "Apr 2026 distribution of $0.1640/share grown +1.9%/yr"
         },
         {
           "symbol": "FSKAX",
           "ex_date": "2028-12-19",
-          "amount": 1.943153,
+          "amount": 1.891544,
           "status": "projected",
           "kind": "distribution",
           "pay_date": "2028-12-20",
           "pay_date_estimated": true,
           "source": "projection",
           "confidence": 0.371,
-          "basis": "Dec 2025 distribution of $1.7860/share grown +2.9%/yr"
+          "basis": "Dec 2025 distribution of $1.7860/share grown +1.9%/yr"
         },
         {
           "symbol": "FSKAX",
           "ex_date": "2029-04-11",
-          "amount": 0.178431,
+          "amount": 0.173692,
           "status": "projected",
           "kind": "distribution",
           "pay_date": "2029-04-12",
           "pay_date_estimated": true,
           "source": "projection",
           "confidence": 0.462,
-          "basis": "Apr 2026 distribution of $0.1640/share grown +2.9%/yr"
+          "basis": "Apr 2026 distribution of $0.1640/share grown +1.9%/yr"
         }
       ]
     }
