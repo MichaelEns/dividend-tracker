@@ -6,7 +6,7 @@ dividend-growth equity (MSFT) and a seasonal index mutual fund (FSKAX).
 
 import sys
 import unittest
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -121,6 +121,82 @@ class ProjectionTests(unittest.TestCase):
         self.assertTrue(december and april)
         # December must stay the large distribution; a flat model would erase this.
         self.assertGreater(december[0].amount, april[0].amount * 5)
+
+    def test_fund_estimate_survives_ex_date_through_a_week_after_payment(self):
+        for today in (date(2026, 12, 18), date(2026, 12, 22), date(2026, 12, 28)):
+            with self.subTest(today=today):
+                projections, _ = project(
+                    "FSKAX", fund_history(), [], today=today, hint_kind="fund"
+                )
+                december = [p for p in projections if p.ex_date == date(2026, 12, 18)]
+                self.assertEqual(len(december), 1)
+                self.assertEqual(december[0].pay_date, date(2026, 12, 21))
+                self.assertEqual(december[0].projection_expires_date, date(2026, 12, 28))
+                self.assertEqual(december[0].status, STATUS_PROJECTED)
+                self.assertEqual(december[0].to_json()["projection_expires_date"], "2026-12-28")
+                self.assertTrue(december[0].pay_date_estimated)
+
+        projections, _ = project(
+            "FSKAX", fund_history(), [], today=date(2026, 12, 29), hint_kind="fund"
+        )
+        self.assertFalse(any(p.ex_date.year == 2026 for p in projections))
+
+    def test_overdue_december_estimate_survives_year_rollover(self):
+        history = [
+            make("FUND", date(year, 12, 30), 1.0)
+            for year in (2023, 2024, 2025)
+        ]
+        projections, _ = project(
+            "FUND", history, [], today=date(2027, 1, 7), hint_kind="fund"
+        )
+        december = [p for p in projections if p.ex_date == date(2026, 12, 30)]
+        self.assertEqual(len(december), 1)
+        self.assertEqual(december[0].projection_expires_date, date(2027, 1, 7))
+
+    def test_confirmed_slot_replaces_estimate_even_when_earlier_than_predicted(self):
+        for actual_day in (16, 21):
+            with self.subTest(actual_day=actual_day):
+                confirmed = make("FSKAX", date(2026, 12, actual_day), 1.9)
+                projections, _ = project(
+                    "FSKAX", fund_history() + [confirmed], [],
+                    today=date(2026, 12, 22), hint_kind="fund"
+                )
+                self.assertFalse(any(p.ex_date.year == 2026 for p in projections))
+
+        announced = make(
+            "FSKAX", date(2026, 12, 21), 1.9, status=STATUS_ANNOUNCED,
+            pay_date=date(2026, 12, 22)
+        )
+        projections, _ = project(
+            "FSKAX", fund_history(), [announced],
+            today=date(2026, 12, 18), hint_kind="fund"
+        )
+        self.assertFalse(any(p.ex_date.year == 2026 for p in projections))
+
+    def test_extra_december_distribution_does_not_erase_the_april_slot(self):
+        history = fund_history() + [
+            make("FSKAX", date(2023, 12, 27), 0.03),
+            make("FSKAX", date(2026, 12, 18), 1.989),
+        ]
+        history.sort(key=lambda d: d.ex_date)
+        projections, diagnostics = project(
+            "FSKAX", history, [], today=date(2026, 12, 19), hint_kind="fund"
+        )
+        self.assertEqual(diagnostics["cadence"], "semiannual")
+        self.assertEqual(diagnostics["slot_months"], [4, 12])
+        self.assertTrue(any(p.ex_date.year == 2027 and p.ex_date.month == 4 for p in projections))
+
+    def test_equity_grace_uses_expected_pay_date_not_ex_date(self):
+        history = msft_history()
+        for dist in history:
+            dist.pay_date = dist.ex_date + timedelta(days=23)
+        projections, _ = project(
+            "MSFT", history, [], today=date(2026, 9, 9), hint_kind="equity"
+        )
+        august = [p for p in projections if p.ex_date == date(2026, 8, 17)]
+        self.assertEqual(len(august), 1)
+        self.assertEqual(august[0].pay_date, date(2026, 9, 9))
+        self.assertEqual(august[0].projection_expires_date, date(2026, 9, 16))
 
     def test_confidence_decays_with_horizon(self):
         projections, _ = project(

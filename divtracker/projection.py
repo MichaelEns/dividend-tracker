@@ -41,6 +41,7 @@ CADENCE_DAYS = {
 MAX_ANNUAL_GROWTH = 0.25
 MIN_ANNUAL_GROWTH = -0.15
 LEVEL_MODEL_MAX_CV = 0.08
+PROJECTION_GRACE_DAYS = 7
 
 
 def _median(values: Iterable[float]) -> float:
@@ -95,9 +96,10 @@ def _slot_months(series: list[tuple[date, float]], lookback_years: int = 3) -> l
     if not series:
         return []
     cutoff = series[-1][0] - timedelta(days=365 * lookback_years + 20)
-    months = Counter(d.month for d, _ in series if d >= cutoff)
+    # Extra capital-gain payments in one December are not extra annual slots.
+    months = Counter(month for _, month in {(d.year, d.month) for d, _ in series if d >= cutoff})
     if not months:
-        months = Counter(d.month for d, _ in series)
+        months = Counter(month for _, month in {(d.year, d.month) for d, _ in series})
     # A month counts as a real slot if it shows up in most of the sampled years.
     top = max(months.values())
     threshold = max(1, top - 1)
@@ -255,7 +257,7 @@ def project(
     horizon_years: int = 3,
     hint_kind: str = "equity",
 ) -> tuple[list[Distribution], dict]:
-    """Generate projected distributions beyond the last confirmed one.
+    """Generate unconfirmed distributions, retaining overdue estimates for a week.
 
     Returns the projections plus diagnostics describing the fitted model.
     """
@@ -295,7 +297,7 @@ def project(
     # Projections start only after everything already confirmed.
     confirmed_dates = [d.ex_date for d in confirmed_future]
     last_confirmed = max([ex_dates[-1]] + confirmed_dates)
-    blocked = sorted(confirmed_dates)
+    blocked = sorted(ex_dates + confirmed_dates)
 
     # Anchor amounts for the level model: the newest confirmed per-payment amount.
     if confirmed_future:
@@ -325,12 +327,21 @@ def project(
 
     projections: list[Distribution] = []
     horizon_end = today + timedelta(days=int(365.25 * horizon_years))
-    start_year = max(today.year, last_confirmed.year)
+    # A December estimate can still be awaiting confirmation in early January.
+    start_year = max(today.year - 1, last_confirmed.year)
 
     for year in range(start_year, horizon_end.year + 2):
         for month in months:
             ex_date = _adjust_to_weekday(_safe_date(year, month, _typical_day(series, month)))
-            if ex_date <= last_confirmed or ex_date <= today or ex_date > horizon_end:
+            if ex_date <= last_confirmed or ex_date > horizon_end:
+                continue
+            pay_date = (
+                next_business_day(ex_date) if hint_kind == "fund"
+                else roll_to_business_day(
+                    ex_date + timedelta(days=pay_lag) if pay_lag is not None else None)
+            )
+            expires_date = (pay_date or ex_date) + timedelta(days=PROJECTION_GRACE_DAYS)
+            if today > expires_date:
                 continue
             # Skip a slot already covered by an announced distribution.
             if any(abs((ex_date - c).days) <= 20 for c in blocked):
@@ -375,8 +386,9 @@ def project(
                     amount=round(amount, 6),
                     status=STATUS_PROJECTED,
                     kind=projected_kind,
-                    pay_date=roll_to_business_day(
-                        ex_date + timedelta(days=pay_lag) if pay_lag is not None else None),
+                    pay_date=pay_date,
+                    pay_date_estimated=pay_date is not None,
+                    projection_expires_date=expires_date,
                     source="projection",
                     confidence=round(max(0.05, min(0.95, confidence)), 3),
                     basis=basis,

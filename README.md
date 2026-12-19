@@ -14,10 +14,18 @@ browser's localStorage.
 
 - Historical dividends + capital-gain distributions (Yahoo Finance).
 - Officially announced but unpaid dividends (Nasdaq API).
+- Published FXAIX and FSKAX distributions read directly from Fidelity's YTD
+  table, including exact ex/pay dates and separate income/capital-gain amounts.
 - Projected future dividends for anything not yet declared, tagged
   `status="projected"` with confidence + basis strings.
+- Unconfirmed projections remain in Upcoming through seven calendar days after
+  their expected pay date (or ex-date if no pay date is available), including
+  across year-end. After the expected pay date they are labelled **projected ·
+  overdue**, still included in the next-payment estimate, and never counted as
+  received income. A matching confirmed distribution replaces the projection;
+  an estimate that remains unconfirmed expires after the grace period.
 - **A pay date on every row** — from Nasdaq for equities, estimated as the next
-  business day after the ex-date for funds, which no free feed covers. The
+  business day after the ex-date for fund rows without a published date. The
   table, the portrait fold and the "Next payment" card all lead with it, because
   the ex-date says which dividend you qualified for and the pay date says when
   the money arrives.
@@ -77,9 +85,9 @@ needed on a clean CI runner.
 | Field | Source |
 | --- | --- |
 | Ex-date, amount (history) | Yahoo Finance |
-| Ex-date, amount (declared) | Nasdaq, plus `config/announced.json` |
+| Ex-date, amount (declared) | Nasdaq, Fidelity YTD (FXAIX/FSKAX), plus `config/announced.json` |
 | **Pay date** (equities) | Nasdaq |
-| **Pay date** (funds) | estimated — next business day after the ex-date |
+| **Pay date** (funds) | Fidelity YTD when published; otherwise estimated next business day |
 
 Yahoo's dividend history carries an ex-date and an amount and nothing else, so
 every paid row arrives with no pay date. Nasdaq publishes pay dates for the
@@ -96,7 +104,13 @@ that specific dividend, which beats a lookup. This also feeds `_pay_lag`, so
 projected dividends inherit a lag measured over years of real history instead
 of over whatever single announcement happened to be in flight.
 
-Mutual funds get nothing from either feed, so theirs are **estimated as the next
+Nasdaq does not cover mutual funds. FXAIX and FSKAX now use Fidelity's published
+YTD distribution table directly, ahead of Yahoo when it lags a new distribution.
+Fidelity replaces the entire matching ex-date slot so Yahoo's combined income/
+capital-gain figure cannot be counted twice. Invalid/missing Fidelity data produces
+a visible source warning and leaves Yahoo history and projections available.
+
+Other fund rows without a published pay date are **estimated as the next
 business day after the ex-date**. Fidelity pays its index funds on that
 schedule, and that regularity is what makes an estimate defensible here and not
 for an equity, where the gap is about three weeks and varies. Estimates carry a
@@ -112,6 +126,13 @@ ex-date plus a median 23-day lag lands wherever the arithmetic puts it, which
 had put four MSFT projections on a Saturday. That was invisible while the table
 led with the ex-date and became wrong on screen the moment the pay date was
 promoted to the prominent line.
+
+An issuer announcement does not instantly reach this page: data refreshes daily,
+Yahoo may lag a newly published fund distribution, and Nasdaq does not cover these
+mutual funds. Fidelity's public YTD table is checked directly for FXAIX and FSKAX;
+`config/announced.json` remains the manual override for other published future figures.
+An overdue estimate bridges that reporting gap without claiming that an
+announcement or payment has occurred.
 
 ## Deploying the public page (GitHub Pages)
 

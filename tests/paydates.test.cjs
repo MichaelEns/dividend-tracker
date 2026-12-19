@@ -154,6 +154,94 @@ test('formatDate renders a Date, not an em dash', () => {
 /* ------------------------------- upcoming vs history, decided by arrival */
 
 const { arrivalDate, inRange, filterRows } = require(path.join(__dirname, '..', 'docs', 'app.js'));
+const { pendingProjection, overdueProjection, distributionStatus } = require(path.join(__dirname, '..', 'docs', 'app.js'));
+
+const OVERDUE = {
+  symbol: 'FSKAX', exDate: '2026-12-18', payDate: '2026-12-21',
+  projectionExpiresDate: '2026-12-28', status: 'projected', amount: 1.8,
+};
+
+test('an unconfirmed payment stays Upcoming for seven full days after its predicted pay date', () => {
+  for (const day of ['2026-12-21', '2026-12-22', '2026-12-28']) {
+    const today = parseDate(day);
+    assert.equal(inRange(OVERDUE, 'upcoming', today), true, day);
+    assert.equal(inRange(OVERDUE, 'history', today), false, day);
+    assert.equal(pendingProjection(OVERDUE, today), true, day);
+    assert.equal(nextPayment([OVERDUE], today).row, OVERDUE);
+  }
+  const expired = parseDate('2026-12-29');
+  assert.equal(inRange(OVERDUE, 'upcoming', expired), false);
+  assert.equal(inRange(OVERDUE, 'history', expired), false, 'an expired estimate is not received income');
+  assert.equal(inRange(OVERDUE, 'all', expired), false);
+  assert.equal(nextPayment([OVERDUE], expired), null);
+});
+
+test('overdue labels still explicitly identify an estimate, not a confirmed payment', () => {
+  assert.equal(overdueProjection(OVERDUE, parseDate('2026-12-21')), false);
+  assert.equal(distributionStatus(OVERDUE, parseDate('2026-12-22')), 'projected · overdue');
+  const confirmed = { ...OVERDUE, status: 'paid' };
+  assert.equal(pendingProjection(confirmed, parseDate('2026-12-22')), false);
+  assert.equal(distributionStatus(confirmed, parseDate('2026-12-22')), 'paid');
+  assert.equal(inRange(confirmed, 'history', parseDate('2026-12-22')), true);
+});
+
+test('an overdue projection is not skipped in favour of the next quarter', () => {
+  const future = { ...OVERDUE, exDate: '2027-04-12', payDate: '2027-04-13' };
+  assert.equal(nextPayment([future, OVERDUE], parseDate('2026-12-22')).row, OVERDUE);
+  assert.equal(nextPayment([OVERDUE, future], parseDate('2026-12-29')).row, future);
+  assert.deepEqual(filterRows([OVERDUE], {
+    range: 'upcoming', hideProjected: true, symbols: [],
+  }, parseDate('2026-12-22')), [], 'Hide projections also hides overdue estimates');
+});
+
+test('the grace period crosses year-end and falls back to the ex-date when payment is unknown', () => {
+  const row = { symbol: 'X', exDate: '2026-12-31', status: 'projected' };
+  assert.equal(inRange(row, 'upcoming', parseDate('2027-01-07')), true);
+  assert.equal(inRange(row, 'upcoming', parseDate('2027-01-08')), false);
+});
+
+test('table and next-payment card show overdue estimates without adding them to received income', () => {
+  const fs = require('node:fs');
+  const vm = require('node:vm');
+  const elements = new Map();
+  const element = (id) => {
+    if (!elements.has(id)) elements.set(id, { innerHTML: '', appendChild() {} });
+    return elements.get(id);
+  };
+  const sandbox = {
+    Date, console,
+    document: {
+      getElementById: element,
+      querySelector: () => null,
+      createElement: () => ({ innerHTML: '' }),
+      addEventListener() {},
+    },
+  };
+  vm.createContext(sandbox);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'docs', 'app.js'), 'utf8'), sandbox);
+  sandbox.fixture = {
+    symbols: [{ symbol: 'FSKAX', price: 200, distributions: [{
+      ex_date: OVERDUE.exDate, pay_date: OVERDUE.payDate,
+      projection_expires_date: OVERDUE.projectionExpiresDate,
+      amount: OVERDUE.amount, status: 'projected',
+    }] }],
+  };
+  vm.runInContext(`
+    state.today = parseDate('2026-12-22');
+    state.data = fixture;
+    const rows = allRows();
+    renderSummary(rows);
+    renderTable(filterRows(rows));
+  `, sandbox);
+  assert.match(element('dist-body').innerHTML, /badge projected overdue/);
+  assert.match(element('dist-body').innerHTML, /status-mini projected overdue/);
+  assert.match(element('dist-body').innerHTML, /projected · overdue/);
+  assert.match(element('dist-body').innerHTML, /next-up/);
+  const summary = element('summary-cards').innerHTML;
+  assert.match(summary, /Received, last 12 mo[\s\S]*?\$0\.0000/);
+  assert.match(summary, /Next 12 months[\s\S]*?\$1\.8000/);
+  assert.match(summary, /Next payment[\s\S]*?FSKAX[\s\S]*?projected · overdue/);
+});
 
 // MSFT went ex on 20 Aug 2026 and pays on 10 Sep 2026. Between those dates the
 // money is declared, certain, and has not arrived.

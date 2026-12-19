@@ -7,6 +7,7 @@ from __future__ import annotations
 import json
 import unittest
 from datetime import date, timedelta
+from unittest.mock import patch
 
 from divtracker.model import (
     STATUS_ANNOUNCED,
@@ -14,11 +15,91 @@ from divtracker.model import (
     STATUS_PROJECTED,
     Distribution,
 )
-from divtracker.build import _apply_pay_dates, _estimate_fund_pay_dates
+from divtracker.build import _apply_pay_dates, _estimate_fund_pay_dates, build_symbol
+from divtracker.model import SymbolConfig
 from divtracker.projection import (
     annual_growth_rate, infer_cadence, next_business_day, project, roll_to_business_day,
 )
-from divtracker.sources import _parse_money, _parse_us_date
+from divtracker.sources import (
+    FIDELITY_DISTRIBUTIONS, SourceError, _parse_money, _parse_us_date, fetch_fidelity_distributions,
+)
+
+
+class FidelityDistributionTests(unittest.TestCase):
+    HEADER = """<tr><th>Fund Name</th><th>Ex Date</th><th>Pay Date</th><th>Reinvest NAV</th>
+        <th>Dividends ($)</th><th>Short-Term ($)</th><th>Long-Term ($)</th><th>Total ($)</th></tr>"""
+    ROWS = """<tr><td><a>500 Index</a><br>Symbol FXAIX<br>Cusip 315911750</td>
+        <td>12/18/2026</td><td>12/21/2026</td><td>20,261,218.00</td>
+        <td>0.84100</td><td>0.00000</td><td>0.00000</td><td>0.84100</td></tr>
+        <tr><td>Total Market Index<br>Symbol FSKAX<br>Cusip 315911693</td>
+        <td>12/18/2026</td><td>12/21/2026</td><td>$200.00</td>
+        <td>1.98900</td><td>0.00000</td><td>0.00000</td><td>1.98900</td></tr>"""
+
+    def _fetch(self, symbol="FXAIX", today=date(2026, 12, 19), rows=None):
+        html = "<table>" + self.HEADER + (self.ROWS if rows is None else rows) + "</table>"
+        with patch("divtracker.sources._get", return_value=html.encode()):
+            return fetch_fidelity_distributions(symbol, today)
+
+    def test_published_fund_amounts_and_dates_are_available_before_yahoo_reports_them(self):
+        for symbol, amount in (("FXAIX", 0.841), ("FSKAX", 1.989)):
+            rows = self._fetch(symbol)
+            self.assertEqual(len(rows), 1)
+            self.assertEqual(rows[0].amount, amount)
+            self.assertEqual(rows[0].ex_date, date(2026, 12, 18))
+            self.assertEqual(rows[0].pay_date, date(2026, 12, 21))
+            self.assertEqual(rows[0].status, STATUS_ANNOUNCED)
+            self.assertFalse(rows[0].pay_date_estimated)
+            self.assertEqual(rows[0].source, FIDELITY_DISTRIBUTIONS)
+        self.assertEqual(self._fetch(today=date(2026, 12, 22))[0].status, STATUS_PAID)
+
+    def test_capital_gains_are_separate_and_nav_is_not_an_amount(self):
+        rows = self.ROWS.replace(
+            "<td>0.00000</td><td>0.00000</td><td>0.84100</td>",
+            "<td>0.10000</td><td>0.20000</td><td>1.14100</td>",
+        )
+        parsed = self._fetch(rows=rows)
+        self.assertEqual(len(parsed), 2)
+        self.assertAlmostEqual(sum(d.amount for d in parsed), 1.141)
+        self.assertAlmostEqual(next(d.amount for d in parsed if d.kind == "capital_gain"), 0.3)
+
+    def test_changed_or_invalid_source_data_is_an_explicit_error(self):
+        for html in ("<table></table>", self.HEADER + self.ROWS.replace("0.84100", "N/A"),
+                     self.HEADER + self.ROWS.replace("12/21/2026", "12/01/2026"),
+                     self.HEADER + self.ROWS.replace("<td>0.84100</td></tr>", "<td>9.00000</td></tr>")):
+            with self.subTest(html=html), patch("divtracker.sources._get", return_value=html.encode()):
+                with self.assertRaises(SourceError):
+                    fetch_fidelity_distributions("FXAIX", date(2026, 12, 19))
+        with self.assertRaises(SourceError):
+            self._fetch("MISSING")
+
+    def test_official_distribution_replaces_yahoo_and_the_overdue_projection(self):
+        history = [
+            Distribution("FXAIX", date(year, 12, 17), 0.7, STATUS_PAID)
+            for year in (2023, 2024, 2025)
+        ]
+        history.append(Distribution("FXAIX", date(2026, 12, 18), 0.8, STATUS_PAID))
+        with patch("divtracker.build.fetch_yahoo", return_value={"distributions": history}), \
+                patch("divtracker.build.fetch_fidelity_distributions", return_value=self._fetch()):
+            result = build_symbol(SymbolConfig("FXAIX", kind="fund"), {}, date(2026, 12, 19), 1)
+        december = [d for d in result.distributions if d.ex_date.year == 2026]
+        self.assertEqual(len(december), 1)
+        self.assertEqual(december[0].amount, 0.841)
+        self.assertEqual(december[0].status, STATUS_ANNOUNCED)
+        self.assertEqual(december[0].pay_date, date(2026, 12, 21))
+        self.assertFalse(december[0].pay_date_estimated)
+
+    def test_source_failure_keeps_an_overdue_estimate_and_reports_a_warning(self):
+        history = [
+            Distribution("FXAIX", date(year, 12, 17), 0.7, STATUS_PAID)
+            for year in (2023, 2024, 2025)
+        ]
+        with patch("divtracker.build.fetch_yahoo", return_value={"distributions": history}), \
+                patch("divtracker.build.fetch_fidelity_distributions", side_effect=SourceError("offline")):
+            result = build_symbol(SymbolConfig("FXAIX", kind="fund"), {}, date(2026, 12, 19), 1)
+        december = [d for d in result.distributions if d.ex_date.year == 2026]
+        self.assertEqual(len(december), 1)
+        self.assertEqual(december[0].status, STATUS_PROJECTED)
+        self.assertTrue(any("Fidelity" in w and "offline" in w for w in result.warnings))
 
 
 def make_history(anchor: date, gap_days: int, amounts: list[float]) -> list[Distribution]:

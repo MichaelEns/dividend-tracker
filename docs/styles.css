@@ -457,6 +457,7 @@ tbody tr.dist-row td:first-child {
 .badge.paid { background: var(--paid-bg); color: var(--paid); }
 .badge.announced { background: var(--announced-bg); color: var(--announced); }
 .badge.projected { background: var(--projected-bg); color: var(--projected); }
+.badge.overdue, .status-mini.overdue { background: var(--warn-bg); color: var(--warn); }
 .conf { display: block; font-size: .68rem; color: var(--muted); margin-top: 2px; }
 
 .empty { text-align: center; color: var(--muted); font-size: .85rem; padding: 20px 0; margin: 0; }

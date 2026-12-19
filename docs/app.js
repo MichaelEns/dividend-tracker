@@ -888,6 +888,7 @@ function allRows() {
         price: sym.price,
         exDate: dist.ex_date,
         payDate: dist.pay_date || null,
+        projectionExpiresDate: dist.projection_expires_date || null,
         amount: dist.amount,
         status: dist.status,
         kind: dist.kind || 'income',
@@ -938,9 +939,30 @@ function withDollars(rows) {
  * or app state - this is the rule that decides whether money you have not yet
  * received is shown as still coming.
  */
+function pendingProjection(row, today) {
+  if (!row || row.status !== 'projected') return false;
+  const when = row.when || arrivalDate(row);
+  if (!when || when > today) return false;
+  const expires = parseDate(row.projectionExpiresDate) || new Date(when);
+  if (!row.projectionExpiresDate) expires.setDate(expires.getDate() + 7);
+  return today <= expires;
+}
+
+function overdueProjection(row, today) {
+  const when = row && (row.when || arrivalDate(row));
+  return pendingProjection(row, today) && when < today;
+}
+
+function distributionStatus(row, today) {
+  return overdueProjection(row, today) ? 'projected · overdue' : row.status;
+}
+
 function inRange(row, range, today) {
   const when = (row && row.when) || arrivalDate(row);
   if (!when) return true;
+  if (row.status === 'projected' && when <= today) {
+    return range !== 'history' && pendingProjection(row, today);
+  }
   if (range === 'upcoming' && when < today) return false;
   if (range === 'history' && when >= today) return false;
   return true;
@@ -992,7 +1014,7 @@ function nextPayment(rows, today) {
   let best = null;
   for (const row of rows || []) {
     const when = row.when || arrivalDate(row);
-    if (!when || !(when > today)) continue;
+    if (!when || (!(when > today) && !pendingProjection(row, today))) continue;
     if (!best || when < best.when) best = { row, when };
   }
   return best;
@@ -1013,7 +1035,8 @@ function renderSummary(rows) {
   const arrived = (r) => (r.when || r.date);
   const trailing = scoped.filter((r) => r.status !== 'projected'
     && arrived(r) > yearAgo && arrived(r) <= today);
-  const ahead = scoped.filter((r) => arrived(r) > today && arrived(r) <= yearAhead);
+  const ahead = scoped.filter((r) => (arrived(r) > today || pendingProjection(r, today))
+    && arrived(r) <= yearAhead);
   const confirmedAhead = ahead.filter((r) => r.status !== 'projected');
   const upcoming = nextPayment(scoped, today);
   const next = upcoming && upcoming.row;
@@ -1039,7 +1062,7 @@ function renderSummary(rows) {
       // money arrive", and the ex-date only says which dividend you qualified
       // for. Falls back to the ex-date only if a pay date is genuinely absent.
       sub: next
-        ? `${formatDate(upcoming.when)} · ${perShare(next.amount)}/sh · ${next.status === 'projected' ? 'projected' : 'confirmed'}`
+        ? `${formatDate(upcoming.when)} · ${perShare(next.amount)}/sh · ${next.status === 'projected' ? distributionStatus(next, today) : 'confirmed'}`
         : 'None scheduled',
     },
   ];
@@ -1234,7 +1257,8 @@ function renderTable(rows) {
   }
   empty.hidden = true;
 
-  const nextIdx = rows.findIndex((r) => (r.when || r.date) > today);
+  const next = nextPayment(rows, today);
+  const nextIdx = next ? rows.indexOf(next.row) : -1;
   let lastQuarterKey = null;
   // Read once rather than per row: matchMedia is a layout query, and this runs
   // for every distribution on screen.
@@ -1242,12 +1266,16 @@ function renderTable(rows) {
 
   body.innerHTML = rows
     .map((row, idx) => {
-      const badge = `<span class="badge ${row.status}">${row.status}</span>`;
+      const statusLabel = distributionStatus(row, today);
+      const statusClass = `${row.status}${overdueProjection(row, today) ? ' overdue' : ''}`;
+      const badge = `<span class="badge ${statusClass}">${statusLabel}</span>`;
       const conf = row.status === 'projected' && row.confidence != null
         ? `<span class="conf">${Math.round(row.confidence * 100)}% confidence</span>`
         : '';
       const tooltip = row.status === 'projected'
-        ? row.basis
+        ? [row.basis, overdueProjection(row, today)
+          ? 'Expected payment date passed; awaiting confirmation. This is still an estimate, not received income.'
+          : ''].filter(Boolean).join(' — ')
         : [row.source, row.note].filter(Boolean).join(' — ');
 
       const quarter = quarterOf(row.date);
@@ -1289,7 +1317,7 @@ function renderTable(rows) {
         };
 
       return `<tr class="dist-row ${row.status}${quarter ? ' q' + quarter.index : ''}${idx === nextIdx ? ' next-up' : ''}">
-        <td class="c-sym"><span class="sym">${row.symbol}</span><span class="status-mini ${row.status}">${row.status}</span><span class="kind">${KIND_LABEL[row.kind] || row.kind}</span></td>
+        <td class="c-sym"><span class="sym">${row.symbol}</span><span class="status-mini ${statusClass}">${statusLabel}</span><span class="kind">${KIND_LABEL[row.kind] || row.kind}</span></td>
         <td class="c-ex"><span class="date-main">${dates.main}</span>${quarterMark}<span class="date-alt">${dates.alt}</span></td>
         <td class="c-pay">${row.payDate ? formatDate(row.payDate) : '—'}</td>
         <td class="c-per num">${perShare(row.amount)}</td>
@@ -2747,6 +2775,9 @@ if (typeof module !== 'undefined' && module.exports) {
     formatDate,
     arrivalDate,
     inRange,
+    pendingProjection,
+    overdueProjection,
+    distributionStatus,
     filterRows,
     quarterOf,
     portraitDates,

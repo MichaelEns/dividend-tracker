@@ -13,7 +13,9 @@ from . import __version__
 from .model import STATUS_ANNOUNCED, SymbolResult
 from .projection import next_business_day, project, trailing_12m
 from .sources import (
+    FIDELITY_SYMBOLS,
     SourceError,
+    fetch_fidelity_distributions,
     fetch_nasdaq_declared,
     fetch_yahoo,
     load_manual_announcements,
@@ -64,8 +66,8 @@ def _apply_pay_dates(distributions: list, pay_dates: dict) -> int:
 def _estimate_fund_pay_dates(distributions: list) -> int:
     """Fill in missing pay dates for a mutual fund.
 
-    No free feed publishes pay dates for open-end mutual funds: Yahoo carries
-    none at all and Nasdaq does not cover funds. That left every fund row
+    Yahoo carries no fund pay dates and Nasdaq does not cover funds. Older rows
+    outside Fidelity's YTD table therefore need estimates. That left every fund row
     showing an ex-date, which answers the wrong question - the ex-date is when
     the NAV drops, not when the money is available.
 
@@ -116,6 +118,18 @@ def build_symbol(symbol_config, announcements: dict, today: date, horizon_years:
         dist.status = STATUS_ANNOUNCED
         dist.source = "Yahoo Finance (declared)"
 
+    if symbol_config.kind == "fund" and symbol in FIDELITY_SYMBOLS:
+        try:
+            official = fetch_fidelity_distributions(symbol, today)
+            official_dates = {d.ex_date for d in official}
+            # Replace the whole slot: Yahoo can fold capital gains into income.
+            history = [d for d in history if d.ex_date not in official_dates]
+            history.extend(d for d in official if d.ex_date <= today)
+            confirmed_future = [d for d in confirmed_future if d.ex_date not in official_dates]
+            confirmed_future.extend(d for d in official if d.ex_date > today)
+        except SourceError as exc:
+            result.warnings.append(f"Could not check Fidelity for published distributions: {exc}")
+
     if symbol_config.kind != "fund":
         try:
             declared, pay_dates = fetch_nasdaq_declared(symbol, today)
@@ -148,11 +162,13 @@ def build_symbol(symbol_config, announcements: dict, today: date, horizon_years:
         if dist.pay_date and dist.pay_date > today:
             dist.status = STATUS_ANNOUNCED
 
-    if symbol_config.kind == "fund" and not confirmed_future:
+    if symbol_config.kind == "fund" and not confirmed_future and not any(
+        d.status == STATUS_ANNOUNCED for d in history
+    ):
         result.warnings.append(
-            "No public feed publishes announced distributions for open-end mutual funds. "
+            "No published upcoming distribution was found in the available fund feeds. "
             "Future rows are projections until you add the published figure to "
-            "config/announced.json."
+            "config/announced.json or a source reports it."
         )
 
     projections, diagnostics = project(
@@ -174,24 +190,19 @@ def build_symbol(symbol_config, announcements: dict, today: date, horizon_years:
         )
     elif symbol_config.kind == "fund":
         result.warnings.append(
-            "The data provider folds capital-gain distributions into the same stream as "
-            "income, so a large December figure normally includes both."
+            "Historical Yahoo distributions may fold capital gains into income. "
+            "Published Fidelity distributions retain separate income and capital gains."
         )
 
     result.distributions = history + confirmed_future + projections
 
-    # No free feed publishes pay dates for open-end mutual funds, which left
-    # every fund row showing an ex-date - the date the NAV drops, not the date
-    # the money is available. Fidelity pays its index funds the next business
-    # day, and that regularity is what makes an estimate defensible here and
-    # not for an equity, where the gap is about three weeks and varies.
+    # Fill historical/forecast gaps without overwriting Fidelity's published dates.
     if symbol_config.kind == "fund":
         estimated = _estimate_fund_pay_dates(result.distributions)
         if estimated:
             result.warnings.append(
-                "Pay dates for this fund are estimated as the next business day "
-                "after the ex-date, because no free feed publishes them. Add a "
-                "pay_date to config/announced.json to pin down any that matter."
+                "Some historical or projected pay dates are estimated as the next business day "
+                "after the ex-date. Published Fidelity or manually entered pay dates take precedence."
             )
     elif result.distributions and not any(d.pay_date for d in result.distributions):
         # An equity with no pay dates at all means the Nasdaq lookup failed;
@@ -237,6 +248,7 @@ def build(today: date, horizon_years: int, out_path: Path) -> dict:
         "sources": [
             "Yahoo Finance chart API (realized history and prices)",
             "Nasdaq quote API (declared but unpaid dividends, equities and ETFs)",
+            "Fidelity Institutional YTD distributions (published FXAIX and FSKAX dates and amounts)",
             "config/announced.json (manually entered official announcements)",
         ],
         "errors": errors,
@@ -245,7 +257,7 @@ def build(today: date, horizon_years: int, out_path: Path) -> dict:
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     tmp_path = out_path.with_suffix(".json.tmp")
-    with tmp_path.open("w", encoding="utf-8") as handle:
+    with tmp_path.open("w", encoding="utf-8", newline="\n") as handle:
         json.dump(payload, handle, indent=2)
         handle.write("\n")
     tmp_path.replace(out_path)

@@ -1,11 +1,12 @@
 {
-  "generatedAt": "2026-12-18T17:47:14+00:00",
-  "asOfDate": "2026-12-18",
+  "generatedAt": "2026-12-19T06:11:01+00:00",
+  "asOfDate": "2026-12-19",
   "version": "1.0.0",
   "horizonYears": 3,
   "sources": [
     "Yahoo Finance chart API (realized history and prices)",
     "Nasdaq quote API (declared but unpaid dividends, equities and ETFs)",
+    "Fidelity Institutional YTD distributions (published FXAIX and FSKAX dates and amounts)",
     "config/announced.json (manually entered official announcements)"
   ],
   "errors": [],
@@ -15,12 +16,12 @@
       "name": "Microsoft Corporation",
       "kind": "equity",
       "notes": "Declares ~3 months ahead. Historically raises the dividend with the September declaration (first raised payment has a November ex-date).",
-      "price": 448.585,
+      "price": 452.15,
       "currency": "USD",
       "cadence": "quarterly",
       "cadenceDays": 91,
       "trailing12m": 3.71,
-      "yieldPct": 0.827,
+      "yieldPct": 0.8205,
       "growthRate": 0.10219,
       "warnings": [
         "No pay dates were available for this symbol, so rows show the ex-date instead."
@@ -465,6 +466,7 @@
           "status": "projected",
           "kind": "income",
           "pay_date": null,
+          "projection_expires_date": "2027-02-24",
           "source": "projection",
           "confidence": 0.832,
           "basis": "Held flat at the latest declared rate, with a 9.7% annual raise applied each Nov"
@@ -476,6 +478,7 @@
           "status": "projected",
           "kind": "income",
           "pay_date": null,
+          "projection_expires_date": "2027-05-24",
           "source": "projection",
           "confidence": 0.807,
           "basis": "Held flat at the latest declared rate, with a 9.7% annual raise applied each Nov"
@@ -487,6 +490,7 @@
           "status": "projected",
           "kind": "income",
           "pay_date": null,
+          "projection_expires_date": "2027-08-25",
           "source": "projection",
           "confidence": 0.781,
           "basis": "Held flat at the latest declared rate, with a 9.7% annual raise applied each Nov"
@@ -498,6 +502,7 @@
           "status": "projected",
           "kind": "income",
           "pay_date": null,
+          "projection_expires_date": "2027-11-26",
           "source": "projection",
           "confidence": 0.756,
           "basis": "Held flat at the latest declared rate, with a 9.7% annual raise applied each Nov"
@@ -509,8 +514,9 @@
           "status": "projected",
           "kind": "income",
           "pay_date": null,
+          "projection_expires_date": "2028-02-24",
           "source": "projection",
-          "confidence": 0.732,
+          "confidence": 0.733,
           "basis": "Held flat at the latest declared rate, with a 9.7% annual raise applied each Nov"
         },
         {
@@ -520,6 +526,7 @@
           "status": "projected",
           "kind": "income",
           "pay_date": null,
+          "projection_expires_date": "2028-05-23",
           "source": "projection",
           "confidence": 0.71,
           "basis": "Held flat at the latest declared rate, with a 9.7% annual raise applied each Nov"
@@ -531,6 +538,7 @@
           "status": "projected",
           "kind": "income",
           "pay_date": null,
+          "projection_expires_date": "2028-08-25",
           "source": "projection",
           "confidence": 0.687,
           "basis": "Held flat at the latest declared rate, with a 9.7% annual raise applied each Nov"
@@ -542,6 +550,7 @@
           "status": "projected",
           "kind": "income",
           "pay_date": null,
+          "projection_expires_date": "2028-11-27",
           "source": "projection",
           "confidence": 0.665,
           "basis": "Held flat at the latest declared rate, with a 9.7% annual raise applied each Nov"
@@ -553,8 +562,9 @@
           "status": "projected",
           "kind": "income",
           "pay_date": null,
+          "projection_expires_date": "2029-02-23",
           "source": "projection",
-          "confidence": 0.644,
+          "confidence": 0.645,
           "basis": "Held flat at the latest declared rate, with a 9.7% annual raise applied each Nov"
         },
         {
@@ -564,6 +574,7 @@
           "status": "projected",
           "kind": "income",
           "pay_date": null,
+          "projection_expires_date": "2029-05-23",
           "source": "projection",
           "confidence": 0.625,
           "basis": "Held flat at the latest declared rate, with a 9.7% annual raise applied each Nov"
@@ -575,6 +586,7 @@
           "status": "projected",
           "kind": "income",
           "pay_date": null,
+          "projection_expires_date": "2029-08-24",
           "source": "projection",
           "confidence": 0.605,
           "basis": "Held flat at the latest declared rate, with a 9.7% annual raise applied each Nov"
@@ -586,6 +598,7 @@
           "status": "projected",
           "kind": "income",
           "pay_date": null,
+          "projection_expires_date": "2029-11-26",
           "source": "projection",
           "confidence": 0.585,
           "basis": "Held flat at the latest declared rate, with a 9.7% annual raise applied each Nov"
@@ -597,17 +610,16 @@
       "name": "Fidelity 500 Index Fund",
       "kind": "fund",
       "notes": "Income distributions in Apr/Jul/Oct/Dec. Yahoo folds any capital-gain distribution into the same stream.",
-      "price": 250.66,
+      "price": 253.47,
       "currency": "USD",
       "cadence": "quarterly",
       "cadenceDays": 91,
-      "trailing12m": 2.801,
-      "yieldPct": 1.1174,
+      "trailing12m": 2.917,
+      "yieldPct": 1.1508,
       "growthRate": 0.0071,
       "warnings": [
-        "No public feed publishes announced distributions for open-end mutual funds. Future rows are projections until you add the published figure to config/announced.json.",
-        "The data provider folds capital-gain distributions into the same stream as income, so a large December figure normally includes both.",
-        "Pay dates for this fund are estimated as the next business day after the ex-date, because no free feed publishes them. Add a pay_date to config/announced.json to pin down any that matter."
+        "Historical Yahoo distributions may fold capital gains into income. Published Fidelity distributions retain separate income and capital gains.",
+        "Some historical or projected pay dates are estimated as the next business day after the ex-date. Published Fidelity or manually entered pay dates take precedence."
       ],
       "distributions": [
         {
@@ -1077,8 +1089,7 @@
           "status": "paid",
           "kind": "income",
           "pay_date": "2026-04-13",
-          "pay_date_estimated": true,
-          "source": "Yahoo Finance"
+          "source": "https://institutional.fidelity.com/app/tabbed/products/FIIS_SP9_DPL6.html?navId=324"
         },
         {
           "symbol": "FXAIX",
@@ -1087,8 +1098,7 @@
           "status": "paid",
           "kind": "income",
           "pay_date": "2026-07-13",
-          "pay_date_estimated": true,
-          "source": "Yahoo Finance"
+          "source": "https://institutional.fidelity.com/app/tabbed/products/FIIS_SP9_DPL6.html?navId=324"
         },
         {
           "symbol": "FXAIX",
@@ -1097,8 +1107,16 @@
           "status": "paid",
           "kind": "income",
           "pay_date": "2026-10-05",
-          "pay_date_estimated": true,
-          "source": "Yahoo Finance"
+          "source": "https://institutional.fidelity.com/app/tabbed/products/FIIS_SP9_DPL6.html?navId=324"
+        },
+        {
+          "symbol": "FXAIX",
+          "ex_date": "2026-12-18",
+          "amount": 0.841,
+          "status": "announced",
+          "kind": "income",
+          "pay_date": "2026-12-21",
+          "source": "https://institutional.fidelity.com/app/tabbed/products/FIIS_SP9_DPL6.html?navId=324"
         },
         {
           "symbol": "FXAIX",
@@ -1108,6 +1126,7 @@
           "kind": "distribution",
           "pay_date": "2027-04-06",
           "pay_date_estimated": true,
+          "projection_expires_date": "2027-04-13",
           "source": "projection",
           "confidence": 0.761,
           "basis": "Apr 2026 distribution of $0.6680/share grown +0.7%/yr"
@@ -1120,6 +1139,7 @@
           "kind": "distribution",
           "pay_date": "2027-07-09",
           "pay_date_estimated": true,
+          "projection_expires_date": "2027-07-16",
           "source": "projection",
           "confidence": 0.815,
           "basis": "Jul 2026 distribution of $0.6950/share grown +0.7%/yr"
@@ -1132,21 +1152,23 @@
           "kind": "distribution",
           "pay_date": "2027-10-05",
           "pay_date_estimated": true,
+          "projection_expires_date": "2027-10-12",
           "source": "projection",
-          "confidence": 0.754,
+          "confidence": 0.755,
           "basis": "Oct 2026 distribution of $0.7130/share grown +0.7%/yr"
         },
         {
           "symbol": "FXAIX",
           "ex_date": "2027-12-17",
-          "amount": 0.735329,
+          "amount": 0.84697,
           "status": "projected",
           "kind": "distribution",
           "pay_date": "2027-12-20",
           "pay_date_estimated": true,
+          "projection_expires_date": "2027-12-27",
           "source": "projection",
-          "confidence": 0.745,
-          "basis": "Dec 2025 distribution of $0.7250/share grown +0.7%/yr"
+          "confidence": 0.733,
+          "basis": "Dec 2026 distribution of $0.8410/share grown +0.7%/yr"
         },
         {
           "symbol": "FXAIX",
@@ -1156,8 +1178,9 @@
           "kind": "distribution",
           "pay_date": "2028-04-06",
           "pay_date_estimated": true,
+          "projection_expires_date": "2028-04-13",
           "source": "projection",
-          "confidence": 0.669,
+          "confidence": 0.67,
           "basis": "Apr 2026 distribution of $0.6680/share grown +0.7%/yr"
         },
         {
@@ -1168,8 +1191,9 @@
           "kind": "distribution",
           "pay_date": "2028-07-10",
           "pay_date_estimated": true,
+          "projection_expires_date": "2028-07-17",
           "source": "projection",
-          "confidence": 0.717,
+          "confidence": 0.718,
           "basis": "Jul 2026 distribution of $0.6950/share grown +0.7%/yr"
         },
         {
@@ -1180,6 +1204,7 @@
           "kind": "distribution",
           "pay_date": "2028-10-04",
           "pay_date_estimated": true,
+          "projection_expires_date": "2028-10-11",
           "source": "projection",
           "confidence": 0.664,
           "basis": "Oct 2026 distribution of $0.7130/share grown +0.7%/yr"
@@ -1187,14 +1212,15 @@
         {
           "symbol": "FXAIX",
           "ex_date": "2028-12-18",
-          "amount": 0.740548,
+          "amount": 0.852981,
           "status": "projected",
           "kind": "distribution",
           "pay_date": "2028-12-19",
           "pay_date_estimated": true,
+          "projection_expires_date": "2028-12-26",
           "source": "projection",
-          "confidence": 0.655,
-          "basis": "Dec 2025 distribution of $0.7250/share grown +0.7%/yr"
+          "confidence": 0.645,
+          "basis": "Dec 2026 distribution of $0.8410/share grown +0.7%/yr"
         },
         {
           "symbol": "FXAIX",
@@ -1204,6 +1230,7 @@
           "kind": "distribution",
           "pay_date": "2029-04-06",
           "pay_date_estimated": true,
+          "projection_expires_date": "2029-04-13",
           "source": "projection",
           "confidence": 0.589,
           "basis": "Apr 2026 distribution of $0.6680/share grown +0.7%/yr"
@@ -1216,6 +1243,7 @@
           "kind": "distribution",
           "pay_date": "2029-07-10",
           "pay_date_estimated": true,
+          "projection_expires_date": "2029-07-17",
           "source": "projection",
           "confidence": 0.631,
           "basis": "Jul 2026 distribution of $0.6950/share grown +0.7%/yr"
@@ -1228,21 +1256,23 @@
           "kind": "distribution",
           "pay_date": "2029-10-04",
           "pay_date_estimated": true,
+          "projection_expires_date": "2029-10-11",
           "source": "projection",
-          "confidence": 0.584,
+          "confidence": 0.585,
           "basis": "Oct 2026 distribution of $0.7130/share grown +0.7%/yr"
         },
         {
           "symbol": "FXAIX",
-          "ex_date": "2029-12-17",
-          "amount": 0.745805,
+          "ex_date": "2029-12-18",
+          "amount": 0.859036,
           "status": "projected",
           "kind": "distribution",
-          "pay_date": "2029-12-18",
+          "pay_date": "2029-12-19",
           "pay_date_estimated": true,
+          "projection_expires_date": "2029-12-26",
           "source": "projection",
-          "confidence": 0.577,
-          "basis": "Dec 2025 distribution of $0.7250/share grown +0.7%/yr"
+          "confidence": 0.568,
+          "basis": "Dec 2026 distribution of $0.8410/share grown +0.7%/yr"
         }
       ]
     },
@@ -1251,17 +1281,16 @@
       "name": "Fidelity Total Market Index Fund",
       "kind": "fund",
       "notes": "Income distributions in Apr and Dec; December typically also carries the capital-gain distribution.",
-      "price": 198.82,
+      "price": 199.69,
       "currency": "USD",
       "cadence": "semiannual",
-      "cadenceDays": 119,
-      "trailing12m": 1.95,
-      "yieldPct": 0.9808,
+      "cadenceDays": 182,
+      "trailing12m": 2.153,
+      "yieldPct": 1.0782,
       "growthRate": 0.01932,
       "warnings": [
-        "No public feed publishes announced distributions for open-end mutual funds. Future rows are projections until you add the published figure to config/announced.json.",
-        "The data provider folds capital-gain distributions into the same stream as income, so a large December figure normally includes both.",
-        "Pay dates for this fund are estimated as the next business day after the ex-date, because no free feed publishes them. Add a pay_date to config/announced.json to pin down any that matter."
+        "Historical Yahoo distributions may fold capital gains into income. Published Fidelity distributions retain separate income and capital gains.",
+        "Some historical or projected pay dates are estimated as the next business day after the ex-date. Published Fidelity or manually entered pay dates take precedence."
       ],
       "distributions": [
         {
@@ -1511,8 +1540,16 @@
           "status": "paid",
           "kind": "income",
           "pay_date": "2026-04-13",
-          "pay_date_estimated": true,
-          "source": "Yahoo Finance"
+          "source": "https://institutional.fidelity.com/app/tabbed/products/FIIS_SP9_DPL6.html?navId=324"
+        },
+        {
+          "symbol": "FSKAX",
+          "ex_date": "2026-12-18",
+          "amount": 1.989,
+          "status": "announced",
+          "kind": "income",
+          "pay_date": "2026-12-21",
+          "source": "https://institutional.fidelity.com/app/tabbed/products/FIIS_SP9_DPL6.html?navId=324"
         },
         {
           "symbol": "FSKAX",
@@ -1522,6 +1559,7 @@
           "kind": "distribution",
           "pay_date": "2027-04-13",
           "pay_date_estimated": true,
+          "projection_expires_date": "2027-04-20",
           "source": "projection",
           "confidence": 0.597,
           "basis": "Apr 2026 distribution of $0.1640/share grown +1.9%/yr"
@@ -1529,14 +1567,15 @@
         {
           "symbol": "FSKAX",
           "ex_date": "2027-12-20",
-          "amount": 1.855687,
+          "amount": 2.027433,
           "status": "projected",
           "kind": "distribution",
           "pay_date": "2027-12-21",
           "pay_date_estimated": true,
+          "projection_expires_date": "2027-12-28",
           "source": "projection",
-          "confidence": 0.422,
-          "basis": "Dec 2025 distribution of $1.7860/share grown +1.9%/yr"
+          "confidence": 0.42,
+          "basis": "Dec 2026 distribution of $1.9890/share grown +1.9%/yr"
         },
         {
           "symbol": "FSKAX",
@@ -1546,6 +1585,7 @@
           "kind": "distribution",
           "pay_date": "2028-04-12",
           "pay_date_estimated": true,
+          "projection_expires_date": "2028-04-19",
           "source": "projection",
           "confidence": 0.526,
           "basis": "Apr 2026 distribution of $0.1640/share grown +1.9%/yr"
@@ -1553,14 +1593,15 @@
         {
           "symbol": "FSKAX",
           "ex_date": "2028-12-19",
-          "amount": 1.891544,
+          "amount": 2.066608,
           "status": "projected",
           "kind": "distribution",
           "pay_date": "2028-12-20",
           "pay_date_estimated": true,
+          "projection_expires_date": "2028-12-27",
           "source": "projection",
-          "confidence": 0.372,
-          "basis": "Dec 2025 distribution of $1.7860/share grown +1.9%/yr"
+          "confidence": 0.369,
+          "basis": "Dec 2026 distribution of $1.9890/share grown +1.9%/yr"
         },
         {
           "symbol": "FSKAX",
@@ -1570,6 +1611,7 @@
           "kind": "distribution",
           "pay_date": "2029-04-12",
           "pay_date_estimated": true,
+          "projection_expires_date": "2029-04-19",
           "source": "projection",
           "confidence": 0.463,
           "basis": "Apr 2026 distribution of $0.1640/share grown +1.9%/yr"

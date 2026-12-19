@@ -24,11 +24,10 @@ class Distribution:
     status: str
     kind: str = "income"                  # income | capital_gain | distribution
     pay_date: Optional[date] = None
-    # True when pay_date was derived rather than published. No free feed carries
-    # pay dates for open-end mutual funds, so theirs are estimated as the next
-    # business day after the ex-date; the page says so rather than presenting an
-    # estimate as fact.
+    # True for dates derived from a historical lag or next-business-day estimate,
+    # rather than published by Nasdaq, Fidelity, or a manual announcement.
     pay_date_estimated: bool = False
+    projection_expires_date: Optional[date] = None
     record_date: Optional[date] = None
     declared_date: Optional[date] = None
     source: str = ""
@@ -42,7 +41,7 @@ class Distribution:
 
     def to_json(self) -> dict:
         out = asdict(self)
-        for key in ("ex_date", "pay_date", "record_date", "declared_date"):
+        for key in ("ex_date", "pay_date", "record_date", "declared_date", "projection_expires_date"):
             value = out.get(key)
             out[key] = value.isoformat() if isinstance(value, date) else None
         if out.get("confidence") is not None:

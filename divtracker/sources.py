@@ -10,17 +10,21 @@ Yahoo Finance chart API : realized dividend / capital-gain history plus the last
                           funds, which is why it is the backbone here.
 Nasdaq quote API        : dividends that have been *declared but not yet paid*.
                           Equities and ETFs only - it rejects mutual fund symbols.
+Fidelity YTD table      : published FXAIX/FSKAX distributions, including pay dates.
 """
 
 from __future__ import annotations
 
 import json
 import logging
+import math
+import re
 import ssl
 import time
 import urllib.error
 import urllib.request
 from datetime import date, datetime, timedelta, timezone
+from html.parser import HTMLParser
 from typing import Optional
 
 from .model import (
@@ -42,6 +46,8 @@ YAHOO_CHART = (
     "?period1={start}&period2={end}&interval=1d&events=div%7Csplit%7CcapitalGain"
 )
 NASDAQ_DIVIDENDS = "https://api.nasdaq.com/api/quote/{symbol}/dividends?assetclass={assetclass}"
+FIDELITY_DISTRIBUTIONS = "https://institutional.fidelity.com/app/tabbed/products/FIIS_SP9_DPL6.html?navId=324"
+FIDELITY_SYMBOLS = {"FXAIX", "FSKAX"}
 
 # Market timestamps come back as seconds UTC at ~09:30 America/New_York. Shifting
 # back 5 hours before taking the date yields the correct Eastern calendar day
@@ -109,6 +115,73 @@ def _parse_money(value: str) -> Optional[float]:
         return float(text)
     except ValueError:
         return None
+
+
+class _FidelityTable(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.rows: list[list[str]] = []
+        self.cells: Optional[list[str]] = None
+        self.cell: Optional[list[str]] = None
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "tr":
+            self.cells = []
+        elif tag in ("td", "th") and self.cells is not None:
+            self.cell = []
+        elif tag == "br" and self.cell is not None:
+            self.cell.append(" ")
+
+    def handle_data(self, data):
+        if self.cell is not None:
+            self.cell.append(data)
+
+    def handle_endtag(self, tag):
+        if tag in ("td", "th") and self.cell is not None and self.cells is not None:
+            self.cells.append(" ".join(" ".join(self.cell).split()))
+            self.cell = None
+        elif tag == "tr" and self.cells is not None:
+            self.rows.append(self.cells)
+            self.cells = None
+
+
+def fetch_fidelity_distributions(symbol: str, today: date) -> list[Distribution]:
+    """Read actual YTD distributions, not the separate capital-gains estimates."""
+    parser = _FidelityTable()
+    try:
+        parser.feed(_get(FIDELITY_DISTRIBUTIONS).decode("utf-8"))
+    except UnicodeDecodeError as exc:
+        raise SourceError("Fidelity distribution table was not valid UTF-8") from exc
+    header = ["Fund Name", "Ex Date", "Pay Date", "Reinvest NAV",
+              "Dividends ($)", "Short-Term ($)", "Long-Term ($)", "Total ($)"]
+    if header not in parser.rows:
+        raise SourceError("Fidelity distribution table columns were not recognized")
+    out = []
+    found = False
+    for row in parser.rows:
+        if not row or not re.search(rf"\bSymbol\s+{re.escape(symbol)}\b", row[0]):
+            continue
+        found = True
+        if len(row) != len(header):
+            raise SourceError(f"Fidelity returned an invalid distribution row for {symbol}")
+        ex_date, pay_date = _parse_us_date(row[1]), _parse_us_date(row[2])
+        amounts = [_parse_money(value) for value in row[4:8]]
+        if (ex_date is None or pay_date is None or pay_date < ex_date
+                or any(value is None or not math.isfinite(value) or value < 0 for value in amounts)):
+            raise SourceError(f"Fidelity returned invalid dates or amounts for {symbol}")
+        income, short_term, long_term, total = amounts
+        if not math.isclose(income + short_term + long_term, total, abs_tol=0.000001):
+            raise SourceError(f"Fidelity distribution components do not match the total for {symbol}")
+        for kind, amount in (("income", income), ("capital_gain", short_term + long_term)):
+            if amount > 0:
+                out.append(Distribution(
+                    symbol=symbol, ex_date=ex_date, pay_date=pay_date, amount=amount,
+                    kind=kind, status=STATUS_ANNOUNCED if pay_date > today else STATUS_PAID,
+                    source=FIDELITY_DISTRIBUTIONS,
+                ))
+    if not found:
+        raise SourceError(f"Fidelity did not list any distribution rows for {symbol}")
+    return sorted(out, key=lambda d: (d.ex_date, d.kind))
 
 
 def fetch_yahoo(symbol: str, years_back: int = 12) -> dict:
