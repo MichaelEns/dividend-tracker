@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-19T17:12:16+00:00",
-  "asOfDate": "2026-12-19",
+  "generatedAt": "2026-12-20T17:25:23+00:00",
+  "asOfDate": "2026-12-20",
   "version": "1.0.0",
   "horizonYears": 3,
   "sources": [
@@ -468,7 +468,7 @@
           "pay_date": null,
           "projection_expires_date": "2027-02-24",
           "source": "projection",
-          "confidence": 0.832,
+          "confidence": 0.833,
           "basis": "Held flat at the latest declared rate, with a 9.7% annual raise applied each Nov"
         },
         {
@@ -600,7 +600,7 @@
           "pay_date": null,
           "projection_expires_date": "2029-11-26",
           "source": "projection",
-          "confidence": 0.585,
+          "confidence": 0.586,
           "basis": "Held flat at the latest declared rate, with a 9.7% annual raise applied each Nov"
         }
       ]
@@ -1128,7 +1128,7 @@
           "pay_date_estimated": true,
           "projection_expires_date": "2027-04-13",
           "source": "projection",
-          "confidence": 0.761,
+          "confidence": 0.762,
           "basis": "Apr 2026 distribution of $0.6680/share grown +0.7%/yr"
         },
         {
@@ -1141,7 +1141,7 @@
           "pay_date_estimated": true,
           "projection_expires_date": "2027-07-16",
           "source": "projection",
-          "confidence": 0.815,
+          "confidence": 0.816,
           "basis": "Jul 2026 distribution of $0.6950/share grown +0.7%/yr"
         },
         {
@@ -1167,7 +1167,7 @@
           "pay_date_estimated": true,
           "projection_expires_date": "2027-12-27",
           "source": "projection",
-          "confidence": 0.733,
+          "confidence": 0.734,
           "basis": "Dec 2026 distribution of $0.8410/share grown +0.7%/yr"
         },
         {
@@ -1232,7 +1232,7 @@
           "pay_date_estimated": true,
           "projection_expires_date": "2029-04-13",
           "source": "projection",
-          "confidence": 0.589,
+          "confidence": 0.59,
           "basis": "Apr 2026 distribution of $0.6680/share grown +0.7%/yr"
         },
         {
@@ -1561,7 +1561,7 @@
           "pay_date_estimated": true,
           "projection_expires_date": "2027-04-20",
           "source": "projection",
-          "confidence": 0.597,
+          "confidence": 0.598,
           "basis": "Apr 2026 distribution of $0.1640/share grown +1.9%/yr"
         },
         {
@@ -1600,7 +1600,7 @@
           "pay_date_estimated": true,
           "projection_expires_date": "2028-12-27",
           "source": "projection",
-          "confidence": 0.369,
+          "confidence": 0.37,
           "basis": "Dec 2026 distribution of $1.9890/share grown +1.9%/yr"
         },
         {
@@ -1615,6 +1615,19 @@
           "source": "projection",
           "confidence": 0.463,
           "basis": "Apr 2026 distribution of $0.1640/share grown +1.9%/yr"
+        },
+        {
+          "symbol": "FSKAX",
+          "ex_date": "2029-12-19",
+          "amount": 2.10654,
+          "status": "projected",
+          "kind": "distribution",
+          "pay_date": "2029-12-20",
+          "pay_date_estimated": true,
+          "projection_expires_date": "2029-12-27",
+          "source": "projection",
+          "confidence": 0.325,
+          "basis": "Dec 2026 distribution of $1.9890/share grown +1.9%/yr"
         }
       ]
     }
