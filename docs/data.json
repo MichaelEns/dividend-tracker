@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-20T17:25:23+00:00",
-  "asOfDate": "2026-12-20",
+  "generatedAt": "2026-12-21T21:10:01+00:00",
+  "asOfDate": "2026-12-21",
   "version": "1.0.0",
   "horizonYears": 3,
   "sources": [
@@ -16,12 +16,12 @@
       "name": "Microsoft Corporation",
       "kind": "equity",
       "notes": "Declares ~3 months ahead. Historically raises the dividend with the September declaration (first raised payment has a November ex-date).",
-      "price": 452.15,
+      "price": 458.76,
       "currency": "USD",
       "cadence": "quarterly",
       "cadenceDays": 91,
       "trailing12m": 3.71,
-      "yieldPct": 0.8205,
+      "yieldPct": 0.8087,
       "growthRate": 0.10219,
       "warnings": [
         "No pay dates were available for this symbol, so rows show the ex-date instead."
@@ -492,7 +492,7 @@
           "pay_date": null,
           "projection_expires_date": "2027-08-25",
           "source": "projection",
-          "confidence": 0.781,
+          "confidence": 0.782,
           "basis": "Held flat at the latest declared rate, with a 9.7% annual raise applied each Nov"
         },
         {
@@ -528,7 +528,7 @@
           "pay_date": null,
           "projection_expires_date": "2028-05-23",
           "source": "projection",
-          "confidence": 0.71,
+          "confidence": 0.711,
           "basis": "Held flat at the latest declared rate, with a 9.7% annual raise applied each Nov"
         },
         {
@@ -540,7 +540,7 @@
           "pay_date": null,
           "projection_expires_date": "2028-08-25",
           "source": "projection",
-          "confidence": 0.687,
+          "confidence": 0.688,
           "basis": "Held flat at the latest declared rate, with a 9.7% annual raise applied each Nov"
         },
         {
@@ -618,6 +618,7 @@
       "yieldPct": 1.1508,
       "growthRate": 0.0071,
       "warnings": [
+        "No published upcoming distribution was found in the available fund feeds. Future rows are projections until you add the published figure to config/announced.json or a source reports it.",
         "Historical Yahoo distributions may fold capital gains into income. Published Fidelity distributions retain separate income and capital gains.",
         "Some historical or projected pay dates are estimated as the next business day after the ex-date. Published Fidelity or manually entered pay dates take precedence."
       ],
@@ -1113,7 +1114,7 @@
           "symbol": "FXAIX",
           "ex_date": "2026-12-18",
           "amount": 0.841,
-          "status": "announced",
+          "status": "paid",
           "kind": "income",
           "pay_date": "2026-12-21",
           "source": "https://institutional.fidelity.com/app/tabbed/products/FIIS_SP9_DPL6.html?navId=324"
@@ -1206,7 +1207,7 @@
           "pay_date_estimated": true,
           "projection_expires_date": "2028-10-11",
           "source": "projection",
-          "confidence": 0.664,
+          "confidence": 0.665,
           "basis": "Oct 2026 distribution of $0.7130/share grown +0.7%/yr"
         },
         {
@@ -1245,7 +1246,7 @@
           "pay_date_estimated": true,
           "projection_expires_date": "2029-07-17",
           "source": "projection",
-          "confidence": 0.631,
+          "confidence": 0.632,
           "basis": "Jul 2026 distribution of $0.6950/share grown +0.7%/yr"
         },
         {
@@ -1289,6 +1290,7 @@
       "yieldPct": 1.0782,
       "growthRate": 0.01932,
       "warnings": [
+        "No published upcoming distribution was found in the available fund feeds. Future rows are projections until you add the published figure to config/announced.json or a source reports it.",
         "Historical Yahoo distributions may fold capital gains into income. Published Fidelity distributions retain separate income and capital gains.",
         "Some historical or projected pay dates are estimated as the next business day after the ex-date. Published Fidelity or manually entered pay dates take precedence."
       ],
@@ -1546,7 +1548,7 @@
           "symbol": "FSKAX",
           "ex_date": "2026-12-18",
           "amount": 1.989,
-          "status": "announced",
+          "status": "paid",
           "kind": "income",
           "pay_date": "2026-12-21",
           "source": "https://institutional.fidelity.com/app/tabbed/products/FIIS_SP9_DPL6.html?navId=324"
