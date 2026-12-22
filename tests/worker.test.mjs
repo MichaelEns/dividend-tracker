@@ -7,7 +7,7 @@
 import test from 'node:test';
 import assert from 'node:assert';
 
-import { aggregateHoldings, connectionKey, mergeHoldings } from '../worker/src/index.js';
+import { aggregateHoldings, connectionKey, mergeHoldings, normalizeVestingSchedule } from '../worker/src/index.js';
 // The passphrase and origin gates live in their own module: a Worker entry
 // module may only export functions, so a constant like MIN_PASSPHRASE cannot
 // be exported from index.js at all.
@@ -379,4 +379,22 @@ test('folding is idempotent, so the worker can fold an already-folded value', ()
     const once = normalizePassphrase(s);
     assert.strictEqual(normalizePassphrase(once), once, 'not idempotent: ' + JSON.stringify(s));
   }
+});
+
+test('normalizeVestingSchedule validates, sorts, and drops malformed vest rows', () => {
+  const out = normalizeVestingSchedule({
+    symbol: 'msft',
+    source: 'Total Rewards',
+    vests: [
+      { date: '2026-08-31', shares: 40.5, award: 'FY25 Annual' },
+      { date: 'bad-date', shares: 10 },
+      { date: '2026-05-31', shares: 0 },
+      { date: '2026-05-31', shares: 25, award: 'On-Hire' },
+    ],
+  });
+  assert.strictEqual(out.symbol, 'MSFT');
+  assert.strictEqual(out.vests.length, 2);
+  assert.deepStrictEqual(out.vests[0], { date: '2026-05-31', symbol: 'MSFT', shares: 25, award: 'On-Hire' });
+  assert.deepStrictEqual(out.vests[1], { date: '2026-08-31', symbol: 'MSFT', shares: 40.5, award: 'FY25 Annual' });
+  assert.throws(() => normalizeVestingSchedule({ symbol: 'MSFT' }), /vests array/);
 });

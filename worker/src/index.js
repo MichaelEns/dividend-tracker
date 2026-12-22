@@ -79,6 +79,7 @@ const ITEMS_KEY = "plaid:items";
 // Pre-multi-institution deployments stored a single Item here. Read once at
 // startup and folded into the list, so an existing connection is not dropped.
 const LEGACY_TOKEN_KEY = "plaid:item:default";
+const VESTING_KEY = "vesting:schedule";
 const PLAID_HOSTS = {
   sandbox: "https://sandbox.plaid.com",
   development: "https://development.plaid.com",
@@ -187,6 +188,13 @@ export default {
       if (url.pathname === "/snaptrade/holdings" && request.method === "POST") {
         return json(await fetchSnaptradeHoldings(env), 200, cors);
       }
+      if (url.pathname === "/vesting" && request.method === "POST") {
+        return json(await readVesting(env), 200, cors);
+      }
+      if (url.pathname === "/vesting/push" && request.method === "POST") {
+        const body = await safeJson(request);
+        return json(await writeVesting(env, body), 200, cors);
+      }
       return json({ error: "not found" }, 404, cors);
     } catch (err) {
       return json({ error: (err && err.message) || "internal error" }, 500, cors);
@@ -282,6 +290,7 @@ async function clearStoredItems(env) {
 
 async function readStatus(env) {
   const items = await readItems(env);
+  const vesting = await readVesting(env);
   return {
     connected: items.length > 0,
     connections: items.map((it) => ({
@@ -296,6 +305,82 @@ async function readStatus(env) {
     persistence: tokenStore(env) ? "kv" : "none",
     plaidConfigured: Boolean(env.PLAID_CLIENT_ID && env.PLAID_SECRET),
     snaptradeConfigured: snaptradeConfigured(env),
+    vestingConfigured: vesting.configured,
+    vestingUpdatedAt: vesting.schedule ? vesting.schedule.updatedAt : null,
+  };
+}
+
+/**
+ * Validate and normalize a vesting schedule pushed from Total Rewards.
+ *
+ * Pure and exported for unit testing. Keeps only compact, safe fields so
+ * private award tables stay small in KV and never crash the browser renderer.
+ */
+function normalizeVestingSchedule(payload) {
+  if (!payload || typeof payload !== "object") {
+    throw new Error("Vesting payload must be a JSON object.");
+  }
+  const defaultSymbol = String(payload.symbol || "MSFT").trim().toUpperCase() || "MSFT";
+  const rawVests = Array.isArray(payload.vests) ? payload.vests : null;
+  if (!rawVests) {
+    throw new Error("Vesting payload must include a vests array.");
+  }
+  if (rawVests.length > 2000) {
+    throw new Error("Too many vest entries (max 2000).");
+  }
+
+  const vests = [];
+  for (const entry of rawVests) {
+    if (!entry || typeof entry !== "object") continue;
+    const date = String(entry.date || "").trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
+    const shares = Number(entry.shares);
+    if (!Number.isFinite(shares) || shares <= 0) continue;
+    const symbol = String(entry.symbol || defaultSymbol).trim().toUpperCase() || defaultSymbol;
+    const award = String(entry.award || "").trim().slice(0, 80);
+    const out = { date, symbol, shares: Math.round(shares * 10000) / 10000 };
+    if (award) out.award = award;
+    vests.push(out);
+  }
+  vests.sort((a, b) => a.date.localeCompare(b.date) || a.symbol.localeCompare(b.symbol));
+
+  const updatedAt = typeof payload.updatedAt === "string" && !Number.isNaN(Date.parse(payload.updatedAt))
+    ? payload.updatedAt
+    : new Date().toISOString();
+  const source = String(payload.source || "Total Rewards").trim().slice(0, 80) || "Total Rewards";
+  const schedule = { symbol: defaultSymbol, updatedAt, source, vests };
+  if (payload.withholdingPct != null && Number.isFinite(Number(payload.withholdingPct))) {
+    const pct = Number(payload.withholdingPct);
+    if (pct >= 0 && pct <= 100) schedule.withholdingPct = pct;
+  }
+  return schedule;
+}
+
+async function readVesting(env) {
+  const kv = tokenStore(env);
+  if (!kv) return { configured: false, schedule: null };
+  try {
+    const raw = await kv.get(VESTING_KEY);
+    if (!raw) return { configured: false, schedule: null };
+    const schedule = normalizeVestingSchedule(JSON.parse(raw));
+    return { configured: true, schedule };
+  } catch {
+    return { configured: false, schedule: null };
+  }
+}
+
+async function writeVesting(env, payload) {
+  const kv = tokenStore(env);
+  if (!kv) {
+    throw new Error("KV namespace TOKENS is not bound; cannot store vesting schedule.");
+  }
+  const schedule = normalizeVestingSchedule(payload);
+  await kv.put(VESTING_KEY, JSON.stringify(schedule));
+  return {
+    ok: true,
+    count: schedule.vests.length,
+    updatedAt: schedule.updatedAt,
+    schedule,
   };
 }
 async function safeJson(req) {
@@ -951,4 +1036,11 @@ function aggregateHoldings(investments) {
 // Only functions may be exported from a Worker entry module - the runtime
 // treats named exports as entrypoints. Passphrase and origin helpers live in
 // auth.js, which tests import directly.
-export { aggregateHoldings, connectionKey, mergeHoldings, describeAccount, linkScope };
+export {
+  aggregateHoldings,
+  connectionKey,
+  mergeHoldings,
+  describeAccount,
+  linkScope,
+  normalizeVestingSchedule,
+};

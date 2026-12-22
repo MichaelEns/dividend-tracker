@@ -101,6 +101,27 @@
         <input type="checkbox" id="drip-toggle" />
         <span>Estimate share growth from reinvested distributions (DRIP)</span>
       </label>
+      <div class="vesting-section">
+        <h3 class="accounts-title">Stock vesting</h3>
+        <p class="hint" id="vesting-status">No vesting schedule loaded.</p>
+        <div class="holdings-actions">
+          <button type="button" class="primary" id="sync-vesting" hidden>Sync vesting</button>
+          <label class="file-button">
+            Import vesting (CSV / JSON)
+            <input type="file" id="vesting-input" accept=".csv,.json,text/csv,application/json" hidden />
+          </label>
+          <button type="button" class="ghost" id="clear-vesting" hidden>Clear vests</button>
+        </div>
+        <label class="checkbox">
+          <input type="checkbox" id="include-vesting-dividends" />
+          <span>Add future vested shares to projected dividends</span>
+        </label>
+        <div class="vesting-withholding">
+          <label for="vest-withholding">Tax withholding %</label>
+          <input type="number" id="vest-withholding" min="0" max="60" step="1" value="22" inputmode="numeric" />
+          <span class="hint-inline">reduces net retained shares at vest</span>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -112,6 +133,11 @@
           <button type="button" data-range="upcoming" class="active">Upcoming</button>
           <button type="button" data-range="history">History</button>
           <button type="button" data-range="all">All</button>
+        </div>
+        <div class="segmented" id="event-type-control" role="group" aria-label="Event type" hidden>
+          <button type="button" data-event-type="all" class="active">All</button>
+          <button type="button" data-event-type="dividends">Dividends</button>
+          <button type="button" data-event-type="vests">Vests</button>
         </div>
         <label class="checkbox inline">
           <input type="checkbox" id="hide-projected" />

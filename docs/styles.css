@@ -12,6 +12,9 @@
   --announced-bg: #fdf0dc;
   --projected: #5a4bb8;
   --projected-bg: #ecebfb;
+  --vest: #0e7490;
+  --vest-bg: #e0f5fa;
+  --vest-row-bg: rgba(14, 116, 144, .06);
   --shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .1);
   --warn: #9a5b00;
   --warn-bg: #fdf0dc;
@@ -41,6 +44,9 @@
     --announced-bg: #3a2c12;
     --projected: #b9b0ff;
     --projected-bg: #241f45;
+    --vest: #5eead4;
+    --vest-bg: #0f363d;
+    --vest-row-bg: rgba(94, 234, 212, .07);
     --shadow: none;
     --warn: #f4c470;
     --warn-bg: #3a2c12;
@@ -390,6 +396,12 @@ tbody tr.q1 { --q-color: var(--q1); }
 tbody tr.q2 { --q-color: var(--q2); }
 tbody tr.q3 { --q-color: var(--q3); }
 tbody tr.q4 { --q-color: var(--q4); }
+tbody tr.dist-row.vest {
+  --q-color: var(--vest);
+  background: var(--vest-row-bg);
+}
+tbody tr.dist-row.vest .sym,
+tbody tr.dist-row.vest .amt { color: var(--vest); }
 
 tbody tr.dist-row td:first-child {
   box-shadow: inset 4px 0 0 var(--q-color, transparent);
@@ -443,6 +455,7 @@ tbody tr.dist-row td:first-child {
 .status-mini.paid { background: var(--paid-bg); color: var(--paid); }
 .status-mini.announced { background: var(--announced-bg); color: var(--announced); }
 .status-mini.projected { background: var(--projected-bg); color: var(--projected); }
+.status-mini.vest { background: var(--vest-bg); color: var(--vest); }
 
 .badge {
   display: inline-block;
@@ -457,7 +470,34 @@ tbody tr.dist-row td:first-child {
 .badge.paid { background: var(--paid-bg); color: var(--paid); }
 .badge.announced { background: var(--announced-bg); color: var(--announced); }
 .badge.projected { background: var(--projected-bg); color: var(--projected); }
+.badge.vest { background: var(--vest-bg); color: var(--vest); }
 .badge.overdue, .status-mini.overdue { background: var(--warn-bg); color: var(--warn); }
+
+.vesting-section {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.vesting-withholding {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: .82rem;
+  color: var(--muted);
+}
+.vesting-withholding input {
+  width: 72px;
+  font: inherit;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  min-height: 36px;
+}
 .conf { display: block; font-size: .68rem; color: var(--muted); margin-top: 2px; }
 
 .empty { text-align: center; color: var(--muted); font-size: .85rem; padding: 20px 0; margin: 0; }

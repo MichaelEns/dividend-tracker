@@ -15,6 +15,7 @@ const PREFS_KEY = 'divtracker.prefs.v1';
 const SYNC_META_KEY = 'divtracker.syncMeta.v1';
 const SYNC_KEY_KEY = 'divtracker.syncKey.v1';
 const SYNC_SOURCES_KEY = 'divtracker.syncSources.v1';
+const VESTING_KEY = 'divtracker.vesting.v1';
 
 const CONFIG = (typeof window !== 'undefined' && window.DIVTRACKER_CONFIG) || {};
 const QUARTER_DAYS = Number(CONFIG.QUARTER_DAYS) > 0 ? Number(CONFIG.QUARTER_DAYS) : 92;
@@ -36,12 +37,16 @@ const state = {
   // what other accounts already hold, i.e. when the total may have doubled.
   syncNote: '',
   connections: [],
+  vesting: { updatedAt: null, source: null, vests: [] },
   prefs: {
     range: 'upcoming', hideProjected: false, symbols: [], drip: false,
     // Off by default: dividends inside a 401(k), IRA, Roth or HSA are
     // reinvested behind a tax wrapper and never reach a spendable balance, so
     // counting them overstates "when does money hit my account".
     includeSheltered: false,
+    eventType: 'all',
+    includeVestingInDividends: true,
+    vestWithholdingPct: 22,
   },
   today: new Date(),
   // Test-only clock injection. Production reads the real clock per render, so
@@ -797,6 +802,7 @@ const KIND_LABEL = {
   income: 'Income dividend',
   capital_gain: 'Capital gain',
   distribution: 'Income + capital gain',
+  vest: 'RSU vest',
 };
 
 /* --------------------------------------------------------------- CSV import */
@@ -875,14 +881,187 @@ function extractHoldings(text, knownSymbols) {
   return found;
 }
 
+/* ----------------------------------------------------------- stock vesting */
+
+function clampWithholding(pct) {
+  const n = Number(pct);
+  if (!Number.isFinite(n)) return 22;
+  return Math.max(0, Math.min(60, n));
+}
+
+function netVestShares(grossShares, withholdingPct) {
+  const shares = Number(grossShares);
+  if (!Number.isFinite(shares) || shares <= 0) return 0;
+  const pct = clampWithholding(withholdingPct);
+  return shares * (1 - pct / 100);
+}
+
+function normalizeVestDate(raw) {
+  const text = String(raw || '').trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(text)) return text;
+  const us = text.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (us) {
+    const mm = String(Number(us[1])).padStart(2, '0');
+    const dd = String(Number(us[2])).padStart(2, '0');
+    return `${us[3]}-${mm}-${dd}`;
+  }
+  const parsed = new Date(text);
+  if (Number.isNaN(parsed.getTime())) return null;
+  const y = parsed.getFullYear();
+  const m = String(parsed.getMonth() + 1).padStart(2, '0');
+  const d = String(parsed.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function normalizeVestingData(raw) {
+  if (!raw || typeof raw !== 'object') {
+    return { updatedAt: null, source: null, vests: [] };
+  }
+  const defaultSymbol = String(raw.symbol || 'MSFT').trim().toUpperCase() || 'MSFT';
+  const input = Array.isArray(raw.vests) ? raw.vests : [];
+  const vests = [];
+  for (const item of input) {
+    if (!item || typeof item !== 'object') continue;
+    const date = normalizeVestDate(item.date);
+    const shares = Number(item.shares);
+    if (!date || !Number.isFinite(shares) || shares <= 0) continue;
+    const symbol = String(item.symbol || defaultSymbol).trim().toUpperCase() || defaultSymbol;
+    const award = String(item.award || '').trim();
+    vests.push({ date, symbol, shares, award });
+  }
+  vests.sort((a, b) => a.date.localeCompare(b.date) || a.symbol.localeCompare(b.symbol));
+  return {
+    updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : null,
+    source: typeof raw.source === 'string' ? raw.source : null,
+    vests,
+  };
+}
+
+function extractVestsFromCsv(text, defaultSymbol = 'MSFT') {
+  const rows = parseCsv(text);
+  if (rows.length < 2) throw new Error('That vesting CSV appears to be empty.');
+
+  const dateRe = /^(vest(\s*date)?|vesting\s*date|date)$/i;
+  const sharesRe = /^(shares|quantity|qty|unvested\s*shares|shares\s*vesting|number\s*of\s*shares|vest(ing)?\s*shares)$/i;
+  const symbolRe = /^(symbol|ticker)$/i;
+  const awardRe = /^(award(\s*type|\s*name|\s*number)?|grant(\s*name|\s*id)?)$/i;
+  const statusRe = /^status$/i;
+
+  let headerRow = -1;
+  let dateIdx = -1;
+  let sharesIdx = -1;
+  let symbolIdx = -1;
+  let awardIdx = -1;
+  let statusIdx = -1;
+
+  for (let i = 0; i < Math.min(rows.length, 25); i += 1) {
+    const cells = rows[i].map((c) => c.trim());
+    const dIdx = cells.findIndex((c) => dateRe.test(c));
+    const qIdx = cells.findIndex((c) => sharesRe.test(c));
+    if (dIdx !== -1 && qIdx !== -1) {
+      headerRow = i;
+      dateIdx = dIdx;
+      sharesIdx = qIdx;
+      symbolIdx = cells.findIndex((c) => symbolRe.test(c));
+      awardIdx = cells.findIndex((c) => awardRe.test(c));
+      statusIdx = cells.findIndex((c) => statusRe.test(c));
+      break;
+    }
+  }
+  if (headerRow === -1) {
+    throw new Error('Could not find Vest Date and Shares columns in that CSV.');
+  }
+
+  const vests = [];
+  for (let i = headerRow + 1; i < rows.length; i += 1) {
+    const cells = rows[i];
+    if (cells.length <= Math.max(dateIdx, sharesIdx)) continue;
+    if (statusIdx !== -1 && /cancel|forfeit/i.test(cells[statusIdx] || '')) continue;
+    const date = normalizeVestDate(cells[dateIdx]);
+    const shares = Number.parseFloat(String(cells[sharesIdx] || '').replace(/[,\s]/g, ''));
+    if (!date || !Number.isFinite(shares) || shares <= 0) continue;
+    const symbol = (symbolIdx !== -1 && cells[symbolIdx]
+      ? cells[symbolIdx].trim().toUpperCase()
+      : defaultSymbol) || 'MSFT';
+    const award = awardIdx !== -1 ? String(cells[awardIdx] || '').trim() : '';
+    vests.push({ date, symbol, shares, award });
+  }
+  if (!vests.length) throw new Error('No valid vesting rows found in that file.');
+  return normalizeVestingData({
+    symbol: defaultSymbol,
+    updatedAt: new Date().toISOString(),
+    source: 'CSV import',
+    vests,
+  });
+}
+
+function extractVestsFromText(text, fileName, defaultSymbol = 'MSFT') {
+  const trimmed = String(text || '').trim();
+  if (!trimmed) throw new Error('That file is empty.');
+  if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+    const parsed = JSON.parse(trimmed);
+    const raw = Array.isArray(parsed)
+      ? { symbol: defaultSymbol, vests: parsed }
+      : (parsed && parsed.schedule ? parsed.schedule : parsed);
+    const normalized = normalizeVestingData(raw);
+    if (!normalized.vests.length) throw new Error('No valid vesting entries found in that JSON.');
+    if (!normalized.updatedAt) normalized.updatedAt = new Date().toISOString();
+    if (!normalized.source) normalized.source = `JSON import — ${fileName || 'file'}`;
+    return normalized;
+  }
+  const result = extractVestsFromCsv(trimmed, defaultSymbol);
+  result.source = `CSV import — ${fileName || 'file'}`;
+  return result;
+}
+
+function buildVestRows(vests, symbolsByTicker, withholdingPct, today) {
+  const out = [];
+  for (const vest of vests || []) {
+    const date = parseDate(vest.date);
+    if (!date) continue;
+    const sym = (symbolsByTicker && symbolsByTicker[vest.symbol]) || null;
+    const price = sym && Number.isFinite(sym.price) ? sym.price : 0;
+    const net = netVestShares(vest.shares, withholdingPct);
+    const isPast = date <= today;
+    out.push({
+      eventType: 'vest',
+      symbol: vest.symbol,
+      name: (sym && sym.name) || vest.symbol,
+      price,
+      exDate: vest.date,
+      payDate: vest.date,
+      projectionExpiresDate: null,
+      amount: price,
+      grossShares: vest.shares,
+      shares: net,
+      dollars: price > 0 ? net * price : null,
+      status: isPast ? 'vested' : 'vesting',
+      kind: 'vest',
+      award: vest.award || '',
+      confidence: null,
+      basis: '',
+      source: state.vesting.source || 'Total Rewards',
+      note: clampWithholding(withholdingPct) > 0
+        ? `${shareText(vest.shares)} gross sh · ${clampWithholding(withholdingPct)}% tax withholding`
+        : `${shareText(vest.shares)} sh`,
+      date,
+      when: date,
+    });
+  }
+  return out;
+}
+
 /* ------------------------------------------------------------ derived views */
 
 function allRows() {
   if (!state.data) return [];
   const rows = [];
+  const byTicker = {};
   state.data.symbols.forEach((sym) => {
+    byTicker[sym.symbol] = sym;
     sym.distributions.forEach((dist) => {
       rows.push({
+        eventType: 'dividend',
         symbol: sym.symbol,
         name: sym.name,
         price: sym.price,
@@ -901,8 +1080,90 @@ function allRows() {
       });
     });
   });
-  rows.sort((a, b) => a.date - b.date || a.symbol.localeCompare(b.symbol));
+
+  if (state.vesting && Array.isArray(state.vesting.vests) && state.vesting.vests.length) {
+    rows.push(...buildVestRows(
+      state.vesting.vests, byTicker, state.prefs.vestWithholdingPct, state.today));
+  }
+
+  rows.sort((a, b) => a.date - b.date
+    || (a.eventType === 'vest' ? -1 : 1) - (b.eventType === 'vest' ? -1 : 1)
+    || a.symbol.localeCompare(b.symbol));
   return rows;
+}
+
+/**
+ * Pure share-count & dollar projection combining current holdings, future
+ * stock vests (strictly before each future dividend's ex-date), and optional
+ * DRIP compounding.
+ */
+function applyVestingToRows(rows, holdings, vests, options) {
+  const opts = options || {};
+  const today = opts.today || state.today;
+  const drip = !!opts.drip;
+  const includeVesting = opts.includeVesting !== false;
+  const withholdingPct = clampWithholding(opts.withholdingPct);
+
+  const running = {};
+  Object.keys(holdings || {}).forEach((sym) => {
+    if (Number.isFinite(holdings[sym]) && holdings[sym] > 0) {
+      running[sym] = holdings[sym];
+    }
+  });
+
+  // Only future vests (date > today) add new shares; vests on or before today
+  // are already reflected in current brokerage holdings.
+  const futureVestsBySym = {};
+  if (includeVesting && Array.isArray(vests)) {
+    for (const v of vests) {
+      const vDate = parseDate(v.date);
+      if (!vDate || vDate <= today) continue;
+      const net = netVestShares(v.shares, withholdingPct);
+      if (net <= 0) continue;
+      if (!futureVestsBySym[v.symbol]) futureVestsBySym[v.symbol] = [];
+      futureVestsBySym[v.symbol].push({ date: vDate, shares: net, applied: false });
+    }
+    Object.values(futureVestsBySym).forEach((list) => list.sort((a, b) => a.date - b.date));
+  }
+
+  return rows.map((row) => {
+    if (row.eventType === 'vest') return row;
+
+    const sym = row.symbol;
+    const base = Number.isFinite(holdings && holdings[sym]) && holdings[sym] > 0
+      ? holdings[sym]
+      : 0;
+
+    let addedFromVests = 0;
+    if (row.date > today && futureVestsBySym[sym]) {
+      for (const v of futureVestsBySym[sym]) {
+        // Must own shares strictly before the ex-date to qualify for the dividend.
+        if (!v.applied && v.date < row.date) {
+          v.applied = true;
+          running[sym] = (running[sym] != null ? running[sym] : base) + v.shares;
+          addedFromVests += v.shares;
+        }
+      }
+    }
+
+    const effectiveShares = row.date > today
+      ? (running[sym] != null ? running[sym] : base)
+      : base;
+
+    if (!Number.isFinite(effectiveShares) || effectiveShares <= 0) {
+      return Object.assign({}, row, { shares: null, dollars: null, addedFromVests: 0 });
+    }
+
+    const dollars = effectiveShares * row.amount;
+    if (drip && row.date > today && row.price > 0) {
+      running[sym] = effectiveShares + dollars / row.price;
+    }
+    return Object.assign({}, row, {
+      shares: effectiveShares,
+      dollars,
+      addedFromVests,
+    });
+  });
 }
 
 /**
@@ -912,23 +1173,11 @@ function allRows() {
  * real reinvestment price is unknown.
  */
 function withDollars(rows) {
-  const running = {};
-  Object.keys(state.holdings).forEach((sym) => { running[sym] = state.holdings[sym]; });
-
-  return rows.map((row) => {
-    const base = state.holdings[row.symbol];
-    if (!Number.isFinite(base) || base <= 0) {
-      return Object.assign({}, row, { shares: null, dollars: null });
-    }
-    let shares = base;
-    if (state.prefs.drip && row.date > state.today) {
-      shares = running[row.symbol] != null ? running[row.symbol] : base;
-    }
-    const dollars = shares * row.amount;
-    if (state.prefs.drip && row.date > state.today && row.price > 0) {
-      running[row.symbol] = shares + dollars / row.price;
-    }
-    return Object.assign({}, row, { shares, dollars });
+  return applyVestingToRows(rows, state.holdings, state.vesting && state.vesting.vests, {
+    today: state.today,
+    drip: state.prefs.drip,
+    includeVesting: state.prefs.includeVestingInDividends !== false,
+    withholdingPct: state.prefs.vestWithholdingPct,
   });
 }
 
@@ -969,10 +1218,12 @@ function inRange(row, range, today) {
 }
 
 function filterRows(rows, prefs = state.prefs, today = state.today) {
-  const { range, hideProjected, symbols } = prefs;
+  const { range, hideProjected, symbols, eventType } = prefs;
   const filtered = rows.filter((row) => {
     if (symbols.length && !symbols.includes(row.symbol)) return false;
-    if (hideProjected && row.status === 'projected') return false;
+    if (eventType === 'dividends' && row.eventType === 'vest') return false;
+    if (eventType === 'vests' && row.eventType !== 'vest') return false;
+    if (hideProjected && row.eventType !== 'vest' && row.status === 'projected') return false;
     // By arrival, not by ex-date: a dividend that has gone ex but has not been
     // paid is still money that is coming, and belongs in Upcoming until it lands.
     return inRange(row, range, today);
@@ -1027,7 +1278,9 @@ function renderSummary(rows) {
   const yearAhead = new Date(today.getFullYear() + 1, today.getMonth(), today.getDate());
   const hasHoldings = Object.values(state.holdings).some((v) => v > 0);
 
-  const scoped = rows.filter((r) => !state.prefs.symbols.length || state.prefs.symbols.includes(r.symbol));
+  const scopedAll = rows.filter((r) => !state.prefs.symbols.length || state.prefs.symbols.includes(r.symbol));
+  const scoped = scopedAll.filter((r) => r.eventType !== 'vest');
+  const scopedVests = scopedAll.filter((r) => r.eventType === 'vest');
   // Both windows are measured by arrival. Keyed on the ex-date, a dividend that
   // had gone ex but was still three weeks from paying was counted as already
   // received AND left out of the next twelve months - wrong twice over, in
@@ -1066,6 +1319,19 @@ function renderSummary(rows) {
         : 'None scheduled',
     },
   ];
+
+  if (scopedVests.length > 0) {
+    const vestsAhead = scopedVests.filter((r) => arrived(r) > today && arrived(r) <= yearAhead);
+    const vestShares = vestsAhead.reduce((acc, r) => acc + (r.shares || 0), 0);
+    const vestDollars = vestsAhead.reduce((acc, r) => acc + (r.dollars || 0), 0);
+    cards.push({
+      label: 'Next 12 mo vesting',
+      value: vestDollars > 0 ? money(vestDollars) : `${shareText(vestShares)} sh`,
+      sub: vestsAhead.length
+        ? `${vestsAhead.length} vest${vestsAhead.length === 1 ? '' : 's'} · +${shareText(vestShares)} net sh`
+        : 'No vests in next 12 mo',
+    });
+  }
 
   if (!hasHoldings) {
     cards.push({
@@ -1257,7 +1523,7 @@ function renderTable(rows) {
   }
   empty.hidden = true;
 
-  const next = nextPayment(rows, today);
+  const next = nextPayment(rows.filter((r) => r.eventType !== 'vest'), today);
   const nextIdx = next ? rows.indexOf(next.row) : -1;
   let lastQuarterKey = null;
   // Read once rather than per row: matchMedia is a layout query, and this runs
@@ -1266,17 +1532,28 @@ function renderTable(rows) {
 
   body.innerHTML = rows
     .map((row, idx) => {
-      const statusLabel = distributionStatus(row, today);
-      const statusClass = `${row.status}${overdueProjection(row, today) ? ' overdue' : ''}`;
+      const isVest = row.eventType === 'vest';
+      const statusLabel = isVest
+        ? (row.status === 'vested' ? 'Vested' : 'Vesting')
+        : distributionStatus(row, today);
+      const statusClass = isVest
+        ? 'vest'
+        : `${row.status}${overdueProjection(row, today) ? ' overdue' : ''}`;
       const badge = `<span class="badge ${statusClass}">${statusLabel}</span>`;
-      const conf = row.status === 'projected' && row.confidence != null
-        ? `<span class="conf">${Math.round(row.confidence * 100)}% confidence</span>`
-        : '';
-      const tooltip = row.status === 'projected'
-        ? [row.basis, overdueProjection(row, today)
-          ? 'Expected payment date passed; awaiting confirmation. This is still an estimate, not received income.'
-          : ''].filter(Boolean).join(' — ')
-        : [row.source, row.note].filter(Boolean).join(' — ');
+      const conf = isVest
+        ? (row.grossShares && row.grossShares !== row.shares
+          ? `<span class="conf">${shareText(row.grossShares)} gross sh</span>`
+          : '')
+        : (row.status === 'projected' && row.confidence != null
+          ? `<span class="conf">${Math.round(row.confidence * 100)}% confidence</span>`
+          : '');
+      const tooltip = isVest
+        ? [row.award, row.note, row.source].filter(Boolean).join(' — ')
+        : (row.status === 'projected'
+          ? [row.basis, overdueProjection(row, today)
+            ? 'Expected payment date passed; awaiting confirmation. This is still an estimate, not received income.'
+            : ''].filter(Boolean).join(' — ')
+          : [row.source, row.note].filter(Boolean).join(' — '));
 
       const quarter = quarterOf(row.date);
       // Label the first row of each run so the band has a heading, and keep the
@@ -1291,54 +1568,82 @@ function renderTable(rows) {
           : `<span class="visually-hidden">${quarter.label}</span>`)
         : '';
 
-      // Narrow screens hide the per-share and shares columns, so the amount
-      // cell has to carry the breakdown itself - otherwise anyone who hasn't
-      // entered share counts sees a column of em dashes and nothing else.
-      //
-      // Two lines, not one: a table column is sized from its widest unbreakable
-      // run, so "$0.9100 × 7,885.97 sh" on a single line dragged the column
-      // ~27px wider than the phone had to give and pushed the dollar figure off
-      // the right edge. Splitting it halves the column's appetite and still
-      // reads top-to-bottom as a multiplication.
-      const amountAlt = row.dollars != null
-        ? `<span class="alt-line">${perShare(row.amount)}</span> `
-          + `<span class="alt-line">× ${shareText(row.shares)} sh</span>`
-        : `<span class="alt-line">${perShare(row.amount)}</span> `
-          + '<span class="alt-line">per share</span>';
+      const amountAlt = isVest
+        ? `<span class="alt-line">+${shareText(row.shares)} net sh</span>`
+          + (row.price > 0 ? ` <span class="alt-line">@ ${money(row.price)}</span>` : '')
+        : (row.dollars != null
+          ? `<span class="alt-line">${perShare(row.amount)}</span> `
+            + `<span class="alt-line">× ${shareText(row.shares)} sh</span>`
+          : `<span class="alt-line">${perShare(row.amount)}</span> `
+            + '<span class="alt-line">per share</span>');
 
       // Portrait leads with the pay date; the wide table has a column of its
       // own for that, so there the ex-date stays in its own column and the
       // folded line is the redundant one CSS hides.
-      const dates = compact
-        ? portraitDates(row)
-        : {
-          main: formatDate(row.exDate),
-          alt: row.payDate ? 'pays ' + formatDateShort(row.payDate) : 'pay date TBD',
-        };
+      const dates = isVest
+        ? { main: formatDate(row.exDate), alt: 'vest date' }
+        : (compact
+          ? portraitDates(row)
+          : {
+            main: formatDate(row.exDate),
+            alt: row.payDate ? 'pays ' + formatDateShort(row.payDate) : 'pay date TBD',
+          });
 
-      return `<tr class="dist-row ${row.status}${quarter ? ' q' + quarter.index : ''}${idx === nextIdx ? ' next-up' : ''}">
-        <td class="c-sym"><span class="sym">${row.symbol}</span><span class="status-mini ${statusClass}">${statusLabel}</span><span class="kind">${KIND_LABEL[row.kind] || row.kind}</span></td>
+      const kindText = isVest
+        ? escapeHtml(row.award || KIND_LABEL.vest)
+        : (KIND_LABEL[row.kind] || row.kind);
+      const perCell = isVest
+        ? (row.price > 0 ? money(row.price) : '—')
+        : perShare(row.amount);
+      const sharesCell = isVest
+        ? `+${shareText(row.shares)}`
+        : (row.shares != null ? shareText(row.shares) : '—');
+      const rowClasses = isVest
+        ? `dist-row vest${quarter ? ' q' + quarter.index : ''}`
+        : `dist-row ${row.status}${quarter ? ' q' + quarter.index : ''}${idx === nextIdx ? ' next-up' : ''}`;
+
+      return `<tr class="${rowClasses}">
+        <td class="c-sym"><span class="sym">${row.symbol}</span><span class="status-mini ${statusClass}">${statusLabel}</span><span class="kind">${kindText}</span></td>
         <td class="c-ex"><span class="date-main">${dates.main}</span>${quarterMark}<span class="date-alt">${dates.alt}</span></td>
         <td class="c-pay">${row.payDate ? formatDate(row.payDate) : '—'}</td>
-        <td class="c-per num">${perShare(row.amount)}</td>
-        <td class="c-sh num">${row.shares != null ? shareText(row.shares) : '—'}</td>
+        <td class="c-per num">${perCell}</td>
+        <td class="c-sh num">${sharesCell}</td>
         <td class="c-amt num"><span class="amt${row.dollars != null ? '' : ' amt-none'}">${row.dollars != null ? money(row.dollars) : '—'}</span><span class="amt-alt">${amountAlt}</span></td>
         <td class="c-status" title="${String(tooltip).replace(/"/g, '&quot;')}">${badge}${conf}</td>
       </tr>`;
     })
     .join('');
 
-  const total = rows.reduce((acc, r) => acc + (hasHoldings ? (r.dollars || 0) : r.amount), 0);
+  const divRows = rows.filter((r) => r.eventType !== 'vest');
+  const vestRows = rows.filter((r) => r.eventType === 'vest');
+  const colSpan = compact ? 2 : 5;
+  const footLines = [];
+
+  if (divRows.length || !vestRows.length) {
+    const divTotal = divRows.reduce((acc, r) => acc + (hasHoldings ? (r.dollars || 0) : r.amount), 0);
+    const label = vestRows.length
+      ? `Dividends shown (${divRows.length} row${divRows.length === 1 ? '' : 's'})`
+      : `Total shown (${divRows.length} row${divRows.length === 1 ? '' : 's'})`;
+    footLines.push(`<tr><td colspan="${colSpan}">${label}</td>
+      <td class="c-amt num">${hasHoldings ? money(divTotal) : perShare(divTotal)}</td><td class="c-status"></td></tr>`);
+  }
+  if (vestRows.length) {
+    const vestDollars = vestRows.reduce((acc, r) => acc + (r.dollars || 0), 0);
+    const vestShares = vestRows.reduce((acc, r) => acc + (r.shares || 0), 0);
+    footLines.push(`<tr class="vest-total"><td colspan="${colSpan}">Vests shown (${vestRows.length} · +${shareText(vestShares)} net sh)</td>
+      <td class="c-amt num">${vestDollars > 0 ? money(vestDollars) : '—'}</td><td class="c-status"></td></tr>`);
+  }
+
   const tfoot = document.createElement('tfoot');
-  tfoot.innerHTML = `<tr><td colspan="${compact ? 2 : 5}">Total shown (${rows.length} row${rows.length === 1 ? '' : 's'})</td>
-    <td class="c-amt num">${hasHoldings ? money(total) : perShare(total)}</td><td class="c-status"></td></tr>`;
+  tfoot.innerHTML = footLines.join('');
   document.getElementById('dist-table').appendChild(tfoot);
 }
 
 function renderYearTable(rows) {
   const body = document.getElementById('year-body');
   const hasHoldings = Object.values(state.holdings).some((v) => v > 0);
-  const scoped = rows.filter((r) => !state.prefs.symbols.length || state.prefs.symbols.includes(r.symbol));
+  const scoped = rows.filter((r) => r.eventType !== 'vest'
+    && (!state.prefs.symbols.length || state.prefs.symbols.includes(r.symbol)));
   const byYear = new Map();
 
   scoped.forEach((row) => {
@@ -1387,7 +1692,49 @@ function renderNotes() {
   container.innerHTML = '<h2 class="section-title">Methodology &amp; notes</h2>' + blocks.join('') + errorBlock;
 }
 
+function renderVestingPanel() {
+  const statusEl = document.getElementById('vesting-status');
+  const clearBtn = document.getElementById('clear-vesting');
+  const syncBtn = document.getElementById('sync-vesting');
+  const eventControl = document.getElementById('event-type-control');
+  const vests = (state.vesting && state.vesting.vests) || [];
+  const hasVests = vests.length > 0;
+
+  if (syncBtn) syncBtn.hidden = !WORKER_BASE;
+  if (clearBtn) clearBtn.hidden = !hasVests;
+  if (eventControl) {
+    eventControl.hidden = !hasVests;
+    if (!hasVests && state.prefs.eventType !== 'all') {
+      state.prefs.eventType = 'all';
+    }
+    eventControl.querySelectorAll('button[data-event-type]').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.eventType === (state.prefs.eventType || 'all'));
+    });
+  }
+
+  if (statusEl) {
+    if (!hasVests) {
+      statusEl.textContent = 'No vesting schedule loaded. Run the monthly sync task or import a CSV/JSON schedule.';
+    } else {
+      const upcoming = vests.filter((v) => {
+        const d = parseDate(v.date);
+        return d && d > state.today;
+      });
+      const updated = state.vesting.updatedAt
+        ? new Date(state.vesting.updatedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
+        : null;
+      const parts = [
+        `${upcoming.length} upcoming vest${upcoming.length === 1 ? '' : 's'} (${vests.length} total)`,
+      ];
+      if (updated) parts.push(`updated ${updated}`);
+      if (state.vesting.source) parts.push(`via ${state.vesting.source}`);
+      statusEl.textContent = parts.join(' · ');
+    }
+  }
+}
+
 function render() {
+  renderVestingPanel();
   const rows = withDollars(allRows());
   renderSummary(rows);
   renderChips();
@@ -1586,11 +1933,78 @@ function bindEvents() {
     render();
   });
 
-  document.querySelectorAll('.segmented button').forEach((button) => {
+  const vestInput = document.getElementById('vesting-input');
+  if (vestInput) {
+    vestInput.addEventListener('change', (event) => {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          state.vesting = extractVestsFromText(String(reader.result), file.name, 'MSFT');
+          save(VESTING_KEY, state.vesting);
+          setStatus(`Loaded ${state.vesting.vests.length} vest event(s) from ${file.name}.`, 'ok');
+          render();
+        } catch (err) {
+          setStatus(err.message, 'error');
+        }
+      };
+      reader.onerror = () => setStatus('Could not read that vesting file.', 'error');
+      reader.readAsText(file);
+      event.target.value = '';
+    });
+  }
+
+  const syncVestBtn = document.getElementById('sync-vesting');
+  if (syncVestBtn) {
+    syncVestBtn.addEventListener('click', () => syncVestingFromWorker({ quiet: false }));
+  }
+
+  const clearVestBtn = document.getElementById('clear-vesting');
+  if (clearVestBtn) {
+    clearVestBtn.addEventListener('click', () => {
+      state.vesting = { updatedAt: null, source: null, vests: [] };
+      state.prefs.eventType = 'all';
+      save(VESTING_KEY, state.vesting);
+      save(PREFS_KEY, state.prefs);
+      setStatus('Vesting schedule cleared from this device.', 'ok');
+      render();
+    });
+  }
+
+  const includeVestBox = document.getElementById('include-vesting-dividends');
+  if (includeVestBox) {
+    includeVestBox.addEventListener('change', (event) => {
+      state.prefs.includeVestingInDividends = event.target.checked;
+      save(PREFS_KEY, state.prefs);
+      render();
+    });
+  }
+
+  const withholdingInput = document.getElementById('vest-withholding');
+  if (withholdingInput) {
+    withholdingInput.addEventListener('input', (event) => {
+      state.prefs.vestWithholdingPct = clampWithholding(event.target.value);
+      save(PREFS_KEY, state.prefs);
+      render();
+    });
+  }
+
+  document.querySelectorAll('.segmented button[data-range]').forEach((button) => {
     button.addEventListener('click', () => {
-      document.querySelectorAll('.segmented button').forEach((b) => b.classList.remove('active'));
+      document.querySelectorAll('.segmented button[data-range]').forEach((b) => b.classList.remove('active'));
       button.classList.add('active');
       state.prefs.range = button.dataset.range;
+      save(PREFS_KEY, state.prefs);
+      render();
+    });
+  });
+
+  document.querySelectorAll('.segmented button[data-event-type]').forEach((button) => {
+    button.addEventListener('click', () => {
+      document.querySelectorAll('.segmented button[data-event-type]').forEach((b) => b.classList.remove('active'));
+      button.classList.add('active');
+      state.prefs.eventType = button.dataset.eventType;
       save(PREFS_KEY, state.prefs);
       render();
     });
@@ -2397,6 +2811,33 @@ function isEditingHoldings() {
  * brought back to the foreground would be indefensible; without a stored
  * passphrase this simply does nothing and the manual button still works.
  */
+async function syncVestingFromWorker(options) {
+  const quiet = !!(options && options.quiet);
+  if (!WORKER_BASE) {
+    if (!quiet) requireWorker('Sync vesting');
+    return false;
+  }
+  const key = getSyncKey(!quiet);
+  if (!key) return false;
+  try {
+    const payload = await workerPost('/vesting', {}, key);
+    if (!payload || !payload.configured || !payload.schedule) {
+      if (!quiet) setStatus('No vesting schedule has been pushed to the worker yet.', 'error');
+      return false;
+    }
+    state.vesting = normalizeVestingData(payload.schedule);
+    save(VESTING_KEY, state.vesting);
+    if (!quiet) {
+      setStatus(`Synced ${state.vesting.vests.length} vest event(s) from worker.`, 'ok');
+    }
+    if (state.data) render();
+    return true;
+  } catch (err) {
+    if (!quiet) setStatus(`Could not sync vesting: ${err.message}`, 'error');
+    return false;
+  }
+}
+
 async function autoSyncHoldings(options) {
   const force = !!(options && options.force);
   if (!WORKER_BASE || state.autoSyncing) return false;
@@ -2419,7 +2860,10 @@ async function autoSyncHoldings(options) {
   state.autoSyncing = true;
   state.lastAutoSyncAt = now;
   try {
-    const status = await workerPost('/status', {}, key);
+    const [status] = await Promise.all([
+      workerPost('/status', {}, key),
+      syncVestingFromWorker({ quiet: true }).catch(() => false),
+    ]);
 
     if (status.snaptradeConfigured) {
       const payload = await workerPost('/snaptrade/holdings', {}, key);
@@ -2626,7 +3070,8 @@ function setupPullToRefresh() {
 async function init() {
   state.today = startOfToday();
   state.holdings = load(HOLDINGS_KEY, {});
-  state.prefs = load(PREFS_KEY, state.prefs);
+  state.vesting = normalizeVestingData(load(VESTING_KEY, null));
+  state.prefs = Object.assign({}, state.prefs, load(PREFS_KEY, {}));
   state.syncMeta = load(SYNC_META_KEY, { at: null, source: null });
   state.syncSources = migrateSyncMeta(state.syncMeta, load(SYNC_SOURCES_KEY, {}));
   save(SYNC_SOURCES_KEY, state.syncSources);
@@ -2756,8 +3201,15 @@ function activate() {
   document.getElementById('drip-toggle').checked = !!state.prefs.drip;
   const shelteredBox = document.getElementById('include-sheltered');
   if (shelteredBox) shelteredBox.checked = !!state.prefs.includeSheltered;
-  document.querySelectorAll('.segmented button').forEach((button) => {
+  const includeVestBox = document.getElementById('include-vesting-dividends');
+  if (includeVestBox) includeVestBox.checked = state.prefs.includeVestingInDividends !== false;
+  const withholdingInput = document.getElementById('vest-withholding');
+  if (withholdingInput) withholdingInput.value = String(clampWithholding(state.prefs.vestWithholdingPct));
+  document.querySelectorAll('.segmented button[data-range]').forEach((button) => {
     button.classList.toggle('active', button.dataset.range === state.prefs.range);
+  });
+  document.querySelectorAll('.segmented button[data-event-type]').forEach((button) => {
+    button.classList.toggle('active', button.dataset.eventType === (state.prefs.eventType || 'all'));
   });
   bindEvents();
 }
@@ -2809,5 +3261,12 @@ if (typeof module !== 'undefined' && module.exports) {
     setLot,
     replaceAccountLots,
     migrateHoldings,
+    clampWithholding,
+    netVestShares,
+    normalizeVestingData,
+    extractVestsFromCsv,
+    extractVestsFromText,
+    buildVestRows,
+    applyVestingToRows,
   };
 }
