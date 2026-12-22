@@ -16,7 +16,7 @@ const {
   extractVestsFromText,
   buildVestRows,
   applyVestingToRows,
-  totalInvestedValue,
+  totalUnvestedValue,
   effectiveAnnualSalary,
 } = require(path.join(__dirname, '..', 'docs', 'app.js'));
 
@@ -146,16 +146,24 @@ test('extractVestsFromCsv and extractVestsFromText parse schedules and skip canc
   assert.strictEqual(jsonParsed.vests[0].shares, 60);
 });
 
-test('totalInvestedValue sums holdings times price and respects symbol filter', () => {
-  const symbols = [
-    { symbol: 'MSFT', price: 400 },
-    { symbol: 'FXAIX', price: 200 },
-    { symbol: 'FSKAX', price: 150 },
-  ];
-  const holdings = { MSFT: 100, FXAIX: 50 };
-  assert.deepStrictEqual(totalInvestedValue(symbols, holdings, []), { total: 50000, positions: 2 });
-  assert.deepStrictEqual(totalInvestedValue(symbols, holdings, ['MSFT']), { total: 40000, positions: 1 });
-  assert.deepStrictEqual(totalInvestedValue(symbols, {}, []), { total: 0, positions: 0 });
+test('totalUnvestedValue sums all future vests after today and ignores vested rows', () => {
+  const today = parseDate('2026-05-01');
+  const vestRows = buildVestRows(
+    [
+      { date: '2026-02-28', symbol: 'MSFT', shares: 100 },
+      { date: '2026-05-01', symbol: 'MSFT', shares: 50 },
+      { date: '2026-08-31', symbol: 'MSFT', shares: 100 },
+      { date: '2028-08-31', symbol: 'MSFT', shares: 200 },
+    ],
+    { MSFT: { symbol: 'MSFT', name: 'Microsoft', price: 400 } },
+    20,
+    today,
+  );
+  assert.deepStrictEqual(totalUnvestedValue(vestRows, today), {
+    total: 96000,
+    shares: 240,
+    count: 2,
+  });
 });
 
 test('effectiveAnnualSalary prefers manual override and falls back to synced Total Rewards salary', () => {

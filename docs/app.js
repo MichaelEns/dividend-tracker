@@ -945,20 +945,18 @@ function normalizeVestingData(raw) {
   };
 }
 
-function totalInvestedValue(symbols, holdings, filterSymbols) {
-  const filter = Array.isArray(filterSymbols) ? filterSymbols : [];
+function totalUnvestedValue(vestRows, today) {
   let total = 0;
-  let positions = 0;
-  for (const sym of symbols || []) {
-    if (filter.length && !filter.includes(sym.symbol)) continue;
-    const qty = Number(holdings && holdings[sym.symbol]);
-    const price = Number(sym.price);
-    if (Number.isFinite(qty) && qty > 0 && Number.isFinite(price) && price > 0) {
-      total += qty * price;
-      positions += 1;
-    }
+  let shares = 0;
+  let count = 0;
+  for (const row of vestRows || []) {
+    const when = row.when || row.date;
+    if (!when || when <= today) continue;
+    count += 1;
+    shares += Number(row.shares) || 0;
+    total += Number(row.dollars) || 0;
   }
-  return { total, positions };
+  return { total, shares, count };
 }
 
 function effectiveAnnualSalary(vesting, prefs) {
@@ -1373,12 +1371,12 @@ function renderSummary(rows) {
     });
   }
 
-  const invested = totalInvestedValue(state.data.symbols, state.holdings, state.prefs.symbols);
-  if (invested.total > 0) {
+  const unvested = totalUnvestedValue(scopedVests, today);
+  if (unvested.count > 0) {
     cards.push({
-      label: 'Total invested',
-      value: money(invested.total, 0),
-      sub: `${invested.positions} position${invested.positions === 1 ? '' : 's'} · latest prices`,
+      label: 'Total unvested',
+      value: unvested.total > 0 ? money(unvested.total, 0) : `${shareText(unvested.shares)} sh`,
+      sub: `${unvested.count} vest${unvested.count === 1 ? '' : 's'} · +${shareText(unvested.shares)} net sh`,
     });
   }
 
@@ -3341,7 +3339,7 @@ if (typeof module !== 'undefined' && module.exports) {
     extractVestsFromText,
     buildVestRows,
     applyVestingToRows,
-    totalInvestedValue,
+    totalUnvestedValue,
     effectiveAnnualSalary,
   };
 }
