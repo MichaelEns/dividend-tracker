@@ -16,6 +16,8 @@ const {
   extractVestsFromText,
   buildVestRows,
   applyVestingToRows,
+  totalInvestedValue,
+  effectiveAnnualSalary,
 } = require(path.join(__dirname, '..', 'docs', 'app.js'));
 
 test('netVestShares applies tax withholding and clamps out-of-range percentages', () => {
@@ -142,4 +144,27 @@ test('extractVestsFromCsv and extractVestsFromText parse schedules and skip canc
   }), 'vests.json');
   assert.strictEqual(jsonParsed.vests.length, 1);
   assert.strictEqual(jsonParsed.vests[0].shares, 60);
+});
+
+test('totalInvestedValue sums holdings times price and respects symbol filter', () => {
+  const symbols = [
+    { symbol: 'MSFT', price: 400 },
+    { symbol: 'FXAIX', price: 200 },
+    { symbol: 'FSKAX', price: 150 },
+  ];
+  const holdings = { MSFT: 100, FXAIX: 50 };
+  assert.deepStrictEqual(totalInvestedValue(symbols, holdings, []), { total: 50000, positions: 2 });
+  assert.deepStrictEqual(totalInvestedValue(symbols, holdings, ['MSFT']), { total: 40000, positions: 1 });
+  assert.deepStrictEqual(totalInvestedValue(symbols, {}, []), { total: 0, positions: 0 });
+});
+
+test('effectiveAnnualSalary prefers manual override and falls back to synced Total Rewards salary', () => {
+  const synced = { annualSalary: 250000, salaryCurrency: 'USD', source: 'Total Rewards' };
+  assert.deepStrictEqual(effectiveAnnualSalary(synced, { annualSalary: null }), {
+    amount: 250000, currency: 'USD', source: 'Total Rewards',
+  });
+  assert.deepStrictEqual(effectiveAnnualSalary(synced, { annualSalary: 275000 }), {
+    amount: 275000, currency: 'USD', source: 'manual',
+  });
+  assert.strictEqual(effectiveAnnualSalary({ annualSalary: null }, { annualSalary: null }), null);
 });

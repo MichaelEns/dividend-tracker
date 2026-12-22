@@ -39,6 +39,7 @@ from pathlib import Path
 from typing import Any
 
 TOTAL_REWARDS_URL = "https://totalrewards.azurefd.net/stock"
+TOTAL_REWARDS_CASH_URL = "https://totalrewards.azurefd.net/cash"
 DEFAULT_ORIGIN = "https://michaelens.github.io"
 REPO_ROOT = Path(__file__).resolve().parent.parent
 APP_DATA_DIR = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "DivTracker"
@@ -493,7 +494,37 @@ CLICK_EXPORT_JS = r"""
 """
 
 
-def export_from_total_rewards(timeout_seconds: int = 180) -> Path:
+READ_CASH_LINES_JS = r"""
+(() => {
+  const text = (document.body && document.body.innerText) || '';
+  return text.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+})()
+"""
+
+
+def parse_annual_base_pay_from_lines(lines: list[str]) -> tuple[float, str] | None:
+    """Extract (annual_salary, currency) from Total Rewards /cash text lines."""
+    amount_re = re.compile(r"^\$?\s*([\d,]+(?:\.\d{1,2})?)\s*([A-Z]{3})?$", re.I)
+    for i, line in enumerate(lines):
+        if not re.fullmatch(r"annual\s+base\s+pay", line.strip(), re.I):
+            continue
+        # On Total Rewards /cash, the amount card renders directly above the
+        # "Annual base pay" caption (e.g. "250,000\u00a0USD"). Check nearby
+        # lines before and after in case layout changes.
+        for offset in (-1, -2, 1, 2):
+            j = i + offset
+            if 0 <= j < len(lines):
+                candidate = lines[j].replace("\u00a0", " ").strip()
+                m = amount_re.match(candidate)
+                if m:
+                    val = float(m.group(1).replace(",", ""))
+                    if val >= 1000:
+                        currency = (m.group(2) or "USD").upper()
+                        return (round(val, 2), currency)
+    return None
+
+
+def export_from_total_rewards(timeout_seconds: int = 180) -> tuple[Path, tuple[float, str] | None]:
     edge_bin = _find_edge_binary()
     port = _free_port()
     EDGE_PROFILE_DIR.mkdir(parents=True, exist_ok=True)
@@ -550,6 +581,7 @@ def export_from_total_rewards(timeout_seconds: int = 180) -> Path:
         call_id += 1
 
         clicked = False
+        downloaded_path: Path | None = None
         while time.monotonic() < deadline:
             if not clicked:
                 res = _cdp_call(
@@ -570,19 +602,46 @@ def export_from_total_rewards(timeout_seconds: int = 180) -> Path:
             ]
             if xlsx_files:
                 newest = max(xlsx_files, key=lambda p: p.stat().st_mtime)
-                # Ensure file size is stable (download finished flushing).
                 size1 = newest.stat().st_size
                 time.sleep(0.6)
                 if newest.exists() and newest.stat().st_size == size1 and size1 > 0:
                     log(f"Downloaded {newest.name} ({size1} bytes).")
-                    return newest
+                    downloaded_path = newest
+                    break
 
             time.sleep(1.5)
 
-        raise TimeoutError(
-            f"Timed out after {timeout_seconds}s waiting for StockExport.xlsx from Total Rewards. "
-            "If Entra ID login/MFA was required, complete sign-in in the Edge window or run with --file."
-        )
+        if downloaded_path is None:
+            raise TimeoutError(
+                f"Timed out after {timeout_seconds}s waiting for StockExport.xlsx from Total Rewards. "
+                "If Entra ID login/MFA was required, complete sign-in in the Edge window or run with --file."
+            )
+
+        # Best-effort: also capture Annual base pay from /cash in the same SSO session.
+        salary_info: tuple[float, str] | None = None
+        try:
+            _cdp_call(ws, call_id, "Page.navigate", {"url": TOTAL_REWARDS_CASH_URL})
+            call_id += 1
+            cash_deadline = min(deadline, time.monotonic() + 25)
+            while time.monotonic() < cash_deadline:
+                time.sleep(1.5)
+                res = _cdp_call(
+                    ws,
+                    call_id,
+                    "Runtime.evaluate",
+                    {"expression": READ_CASH_LINES_JS, "returnByValue": True},
+                )
+                call_id += 1
+                lines = (res.get("result") or {}).get("result", {}).get("value")
+                if isinstance(lines, list):
+                    salary_info = parse_annual_base_pay_from_lines(lines)
+                    if salary_info:
+                        log(f"Captured annual base pay from Total Rewards /cash ({salary_info[1]}).")
+                        break
+        except Exception as exc:
+            log(f"Note: could not read annual base pay from /cash ({exc}); continuing with vesting only.")
+
+        return downloaded_path, salary_info
     finally:
         if ws is not None:
             ws.close()
@@ -659,8 +718,15 @@ def main(argv: list[str] | None = None) -> int:
     )
 
     try:
-        export_path = args.file if args.file else export_from_total_rewards(args.timeout)
+        salary_info: tuple[float, str] | None = None
+        if args.file:
+            export_path = args.file
+        else:
+            export_path, salary_info = export_from_total_rewards(args.timeout)
         schedule = parse_vesting_file(export_path, default_symbol=args.symbol)
+        if salary_info:
+            schedule["annualSalary"] = salary_info[0]
+            schedule["salaryCurrency"] = salary_info[1]
         log(f"Parsed {len(schedule['vests'])} vest entries from {export_path.name}.")
 
         if args.dry_run:

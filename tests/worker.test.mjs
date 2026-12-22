@@ -385,6 +385,8 @@ test('normalizeVestingSchedule validates, sorts, and drops malformed vest rows',
   const out = normalizeVestingSchedule({
     symbol: 'msft',
     source: 'Total Rewards',
+    annualSalary: 250000,
+    salaryCurrency: 'usd',
     vests: [
       { date: '2026-08-31', shares: 40.5, award: 'FY25 Annual' },
       { date: 'bad-date', shares: 10 },
@@ -393,6 +395,8 @@ test('normalizeVestingSchedule validates, sorts, and drops malformed vest rows',
     ],
   });
   assert.strictEqual(out.symbol, 'MSFT');
+  assert.strictEqual(out.annualSalary, 250000);
+  assert.strictEqual(out.salaryCurrency, 'USD');
   assert.strictEqual(out.vests.length, 2);
   assert.deepStrictEqual(out.vests[0], { date: '2026-05-31', symbol: 'MSFT', shares: 25, award: 'On-Hire' });
   assert.deepStrictEqual(out.vests[1], { date: '2026-08-31', symbol: 'MSFT', shares: 40.5, award: 'FY25 Annual' });

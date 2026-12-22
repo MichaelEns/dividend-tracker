@@ -37,7 +37,7 @@ const state = {
   // what other accounts already hold, i.e. when the total may have doubled.
   syncNote: '',
   connections: [],
-  vesting: { updatedAt: null, source: null, vests: [] },
+  vesting: { updatedAt: null, source: null, vests: [], annualSalary: null, salaryCurrency: 'USD' },
   prefs: {
     range: 'upcoming', hideProjected: false, symbols: [], drip: false,
     // Off by default: dividends inside a 401(k), IRA, Roth or HSA are
@@ -47,6 +47,7 @@ const state = {
     eventType: 'all',
     includeVestingInDividends: true,
     vestWithholdingPct: 22,
+    annualSalary: null,
   },
   today: new Date(),
   // Test-only clock injection. Production reads the real clock per render, so
@@ -915,7 +916,7 @@ function normalizeVestDate(raw) {
 
 function normalizeVestingData(raw) {
   if (!raw || typeof raw !== 'object') {
-    return { updatedAt: null, source: null, vests: [] };
+    return { updatedAt: null, source: null, vests: [], annualSalary: null, salaryCurrency: 'USD' };
   }
   const defaultSymbol = String(raw.symbol || 'MSFT').trim().toUpperCase() || 'MSFT';
   const input = Array.isArray(raw.vests) ? raw.vests : [];
@@ -930,11 +931,50 @@ function normalizeVestingData(raw) {
     vests.push({ date, symbol, shares, award });
   }
   vests.sort((a, b) => a.date.localeCompare(b.date) || a.symbol.localeCompare(b.symbol));
+  const salaryNum = Number(raw.annualSalary);
+  const annualSalary = Number.isFinite(salaryNum) && salaryNum > 0
+    ? Math.round(salaryNum * 100) / 100
+    : null;
+  const salaryCurrency = String(raw.salaryCurrency || 'USD').trim().toUpperCase() || 'USD';
   return {
     updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : null,
     source: typeof raw.source === 'string' ? raw.source : null,
     vests,
+    annualSalary,
+    salaryCurrency,
   };
+}
+
+function totalInvestedValue(symbols, holdings, filterSymbols) {
+  const filter = Array.isArray(filterSymbols) ? filterSymbols : [];
+  let total = 0;
+  let positions = 0;
+  for (const sym of symbols || []) {
+    if (filter.length && !filter.includes(sym.symbol)) continue;
+    const qty = Number(holdings && holdings[sym.symbol]);
+    const price = Number(sym.price);
+    if (Number.isFinite(qty) && qty > 0 && Number.isFinite(price) && price > 0) {
+      total += qty * price;
+      positions += 1;
+    }
+  }
+  return { total, positions };
+}
+
+function effectiveAnnualSalary(vesting, prefs) {
+  const manual = Number(prefs && prefs.annualSalary);
+  if (Number.isFinite(manual) && manual > 0) {
+    return { amount: manual, currency: (vesting && vesting.salaryCurrency) || 'USD', source: 'manual' };
+  }
+  const synced = Number(vesting && vesting.annualSalary);
+  if (Number.isFinite(synced) && synced > 0) {
+    return {
+      amount: synced,
+      currency: (vesting && vesting.salaryCurrency) || 'USD',
+      source: (vesting && vesting.source) || 'Total Rewards',
+    };
+  }
+  return null;
 }
 
 function extractVestsFromCsv(text, defaultSymbol = 'MSFT') {
@@ -1330,6 +1370,24 @@ function renderSummary(rows) {
       sub: vestsAhead.length
         ? `${vestsAhead.length} vest${vestsAhead.length === 1 ? '' : 's'} · +${shareText(vestShares)} net sh`
         : 'No vests in next 12 mo',
+    });
+  }
+
+  const invested = totalInvestedValue(state.data.symbols, state.holdings, state.prefs.symbols);
+  if (invested.total > 0) {
+    cards.push({
+      label: 'Total invested',
+      value: money(invested.total, 0),
+      sub: `${invested.positions} position${invested.positions === 1 ? '' : 's'} · latest prices`,
+    });
+  }
+
+  const salary = effectiveAnnualSalary(state.vesting, state.prefs);
+  if (salary) {
+    cards.push({
+      label: 'Annual salary',
+      value: money(salary.amount, 0),
+      sub: `Base pay · ${salary.source === 'manual' ? salary.currency : salary.source}`,
     });
   }
 
@@ -1985,6 +2043,16 @@ function bindEvents() {
   if (withholdingInput) {
     withholdingInput.addEventListener('input', (event) => {
       state.prefs.vestWithholdingPct = clampWithholding(event.target.value);
+      save(PREFS_KEY, state.prefs);
+      render();
+    });
+  }
+
+  const salaryInput = document.getElementById('annual-salary');
+  if (salaryInput) {
+    salaryInput.addEventListener('input', (event) => {
+      const val = Number.parseFloat(event.target.value);
+      state.prefs.annualSalary = Number.isFinite(val) && val > 0 ? val : null;
       save(PREFS_KEY, state.prefs);
       render();
     });
@@ -3205,6 +3273,11 @@ function activate() {
   if (includeVestBox) includeVestBox.checked = state.prefs.includeVestingInDividends !== false;
   const withholdingInput = document.getElementById('vest-withholding');
   if (withholdingInput) withholdingInput.value = String(clampWithholding(state.prefs.vestWithholdingPct));
+  const salaryInput = document.getElementById('annual-salary');
+  if (salaryInput) {
+    const manual = Number(state.prefs.annualSalary);
+    salaryInput.value = Number.isFinite(manual) && manual > 0 ? String(manual) : '';
+  }
   document.querySelectorAll('.segmented button[data-range]').forEach((button) => {
     button.classList.toggle('active', button.dataset.range === state.prefs.range);
   });
@@ -3268,5 +3341,7 @@ if (typeof module !== 'undefined' && module.exports) {
     extractVestsFromText,
     buildVestRows,
     applyVestingToRows,
+    totalInvestedValue,
+    effectiveAnnualSalary,
   };
 }

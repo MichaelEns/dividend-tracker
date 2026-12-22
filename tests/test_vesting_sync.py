@@ -109,6 +109,20 @@ class VestingSyncTests(unittest.TestCase):
             "itsalovelydayisntit",
         )
 
+    def test_parse_annual_base_pay_from_cash_lines(self) -> None:
+        lines = [
+            "Total cash compensation",
+            "310,000\u00a0usd",
+            "250,000\u00a0USD",
+            "Annual base pay",
+            "60,000\u00a0USD",
+            "Annual bonus",
+        ]
+        self.assertEqual(
+            sync_vesting.parse_annual_base_pay_from_lines(lines),
+            (250000.0, "USD"),
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

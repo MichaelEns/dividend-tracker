@@ -353,6 +353,14 @@ function normalizeVestingSchedule(payload) {
     const pct = Number(payload.withholdingPct);
     if (pct >= 0 && pct <= 100) schedule.withholdingPct = pct;
   }
+  if (payload.annualSalary != null && Number.isFinite(Number(payload.annualSalary))) {
+    const salary = Number(payload.annualSalary);
+    if (salary > 0) {
+      schedule.annualSalary = Math.round(salary * 100) / 100;
+      const currency = String(payload.salaryCurrency || "USD").trim().toUpperCase().slice(0, 8);
+      if (currency) schedule.salaryCurrency = currency;
+    }
+  }
   return schedule;
 }
 
