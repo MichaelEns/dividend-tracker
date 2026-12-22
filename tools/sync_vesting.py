@@ -96,22 +96,33 @@ def load_local_config() -> dict[str, Any]:
 def read_dpapi_sync_key() -> str:
     if not DPAPI_KEY_PATH.exists():
         return ""
-    ps_cmd = (
-        f"$enc = Get-Content -Raw -Path '{DPAPI_KEY_PATH}'; "
-        "$sec = ConvertTo-SecureString $enc; "
-        "$bstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec); "
-        "try { [Runtime.InteropServices.Marshal]::PtrToStringAuto($bstr) } "
-        "finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr) }"
-    )
-    proc = subprocess.run(
-        ["powershell", "-NoProfile", "-Command", ps_cmd],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if proc.returncode != 0:
+    try:
+        hex_blob = DPAPI_KEY_PATH.read_text(encoding="utf-8-sig").strip()
+        blob_bytes = bytes.fromhex(hex_blob)
+    except (OSError, ValueError):
         return ""
-    return proc.stdout.strip()
+    if os.name != "nt":
+        return ""
+    import ctypes
+    from ctypes import wintypes
+
+    class DATA_BLOB(ctypes.Structure):
+        _fields_ = [("cbData", wintypes.DWORD), ("pbData", ctypes.POINTER(ctypes.c_byte))]
+
+    crypt32 = ctypes.windll.crypt32
+    kernel32 = ctypes.windll.kernel32
+    in_buf = ctypes.create_string_buffer(blob_bytes, len(blob_bytes))
+    in_blob = DATA_BLOB(len(blob_bytes), ctypes.cast(in_buf, ctypes.POINTER(ctypes.c_byte)))
+    out_blob = DATA_BLOB()
+    if not crypt32.CryptUnprotectData(
+        ctypes.byref(in_blob), None, None, None, None, 0, ctypes.byref(out_blob)
+    ):
+        return ""
+    try:
+        raw = ctypes.string_at(out_blob.pbData, out_blob.cbData)
+        return raw.decode("utf-16-le").strip()
+    finally:
+        kernel32.LocalFree(out_blob.pbData)
 
 
 def resolve_sync_key(cli_key: str | None) -> str:
@@ -601,6 +612,7 @@ def push_to_worker(
             "Content-Type": "application/json",
             "Origin": origin,
             "X-Sync-Key": normalize_passphrase(sync_key),
+            "User-Agent": "DivTracker-VestingSync/1.0",
         },
     )
     try:
