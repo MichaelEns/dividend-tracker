@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-24T18:53:07+00:00",
-  "asOfDate": "2026-12-24",
+  "generatedAt": "2026-12-25T18:48:42+00:00",
+  "asOfDate": "2026-12-25",
   "version": "1.0.0",
   "horizonYears": 3,
   "sources": [
@@ -480,7 +480,7 @@
           "pay_date": null,
           "projection_expires_date": "2027-05-24",
           "source": "projection",
-          "confidence": 0.808,
+          "confidence": 0.809,
           "basis": "Held flat at the latest declared rate, with a 9.7% annual raise applied each Nov"
         },
         {
@@ -492,7 +492,7 @@
           "pay_date": null,
           "projection_expires_date": "2027-08-25",
           "source": "projection",
-          "confidence": 0.782,
+          "confidence": 0.783,
           "basis": "Held flat at the latest declared rate, with a 9.7% annual raise applied each Nov"
         },
         {
@@ -504,7 +504,7 @@
           "pay_date": null,
           "projection_expires_date": "2027-11-26",
           "source": "projection",
-          "confidence": 0.757,
+          "confidence": 0.758,
           "basis": "Held flat at the latest declared rate, with a 9.7% annual raise applied each Nov"
         },
         {
@@ -528,7 +528,7 @@
           "pay_date": null,
           "projection_expires_date": "2028-05-23",
           "source": "projection",
-          "confidence": 0.711,
+          "confidence": 0.712,
           "basis": "Held flat at the latest declared rate, with a 9.7% annual raise applied each Nov"
         },
         {
@@ -540,7 +540,7 @@
           "pay_date": null,
           "projection_expires_date": "2028-08-25",
           "source": "projection",
-          "confidence": 0.688,
+          "confidence": 0.689,
           "basis": "Held flat at the latest declared rate, with a 9.7% annual raise applied each Nov"
         },
         {
@@ -600,7 +600,7 @@
           "pay_date": null,
           "projection_expires_date": "2029-11-26",
           "source": "projection",
-          "confidence": 0.586,
+          "confidence": 0.587,
           "basis": "Held flat at the latest declared rate, with a 9.7% annual raise applied each Nov"
         }
       ]
@@ -610,12 +610,12 @@
       "name": "Fidelity 500 Index Fund",
       "kind": "fund",
       "notes": "Income distributions in Apr/Jul/Oct/Dec. Yahoo folds any capital-gain distribution into the same stream.",
-      "price": 256.17,
+      "price": 258.01,
       "currency": "USD",
       "cadence": "quarterly",
       "cadenceDays": 91,
       "trailing12m": 2.917,
-      "yieldPct": 1.1387,
+      "yieldPct": 1.1306,
       "growthRate": 0.0071,
       "warnings": [
         "No published upcoming distribution was found in the available fund feeds. Future rows are projections until you add the published figure to config/announced.json or a source reports it.",
@@ -1207,7 +1207,7 @@
           "pay_date_estimated": true,
           "projection_expires_date": "2028-10-11",
           "source": "projection",
-          "confidence": 0.665,
+          "confidence": 0.666,
           "basis": "Oct 2026 distribution of $0.7130/share grown +0.7%/yr"
         },
         {
@@ -1233,7 +1233,7 @@
           "pay_date_estimated": true,
           "projection_expires_date": "2029-04-13",
           "source": "projection",
-          "confidence": 0.59,
+          "confidence": 0.591,
           "basis": "Apr 2026 distribution of $0.6680/share grown +0.7%/yr"
         },
         {
@@ -1282,12 +1282,12 @@
       "name": "Fidelity Total Market Index Fund",
       "kind": "fund",
       "notes": "Income distributions in Apr and Dec; December typically also carries the capital-gain distribution.",
-      "price": 201.64,
+      "price": 203.05,
       "currency": "USD",
       "cadence": "semiannual",
       "cadenceDays": 182,
       "trailing12m": 2.153,
-      "yieldPct": 1.0677,
+      "yieldPct": 1.0603,
       "growthRate": 0.01932,
       "warnings": [
         "No published upcoming distribution was found in the available fund feeds. Future rows are projections until you add the published figure to config/announced.json or a source reports it.",
@@ -1563,7 +1563,7 @@
           "pay_date_estimated": true,
           "projection_expires_date": "2027-04-20",
           "source": "projection",
-          "confidence": 0.598,
+          "confidence": 0.599,
           "basis": "Apr 2026 distribution of $0.1640/share grown +1.9%/yr"
         },
         {
@@ -1576,7 +1576,7 @@
           "pay_date_estimated": true,
           "projection_expires_date": "2027-12-28",
           "source": "projection",
-          "confidence": 0.42,
+          "confidence": 0.421,
           "basis": "Dec 2026 distribution of $1.9890/share grown +1.9%/yr"
         },
         {
