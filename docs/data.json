@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-25T18:48:42+00:00",
-  "asOfDate": "2026-12-25",
+  "generatedAt": "2026-12-26T17:45:29+00:00",
+  "asOfDate": "2026-12-26",
   "version": "1.0.0",
   "horizonYears": 3,
   "sources": [
@@ -1155,7 +1155,7 @@
           "pay_date_estimated": true,
           "projection_expires_date": "2027-10-12",
           "source": "projection",
-          "confidence": 0.756,
+          "confidence": 0.757,
           "basis": "Oct 2026 distribution of $0.7130/share grown +0.7%/yr"
         },
         {
@@ -1220,7 +1220,7 @@
           "pay_date_estimated": true,
           "projection_expires_date": "2028-12-26",
           "source": "projection",
-          "confidence": 0.646,
+          "confidence": 0.647,
           "basis": "Dec 2026 distribution of $0.8410/share grown +0.7%/yr"
         },
         {
@@ -1246,7 +1246,7 @@
           "pay_date_estimated": true,
           "projection_expires_date": "2029-07-17",
           "source": "projection",
-          "confidence": 0.632,
+          "confidence": 0.633,
           "basis": "Jul 2026 distribution of $0.6950/share grown +0.7%/yr"
         },
         {
