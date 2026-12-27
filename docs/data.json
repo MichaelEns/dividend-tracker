@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-26T17:45:29+00:00",
-  "asOfDate": "2026-12-26",
+  "generatedAt": "2026-12-27T18:09:22+00:00",
+  "asOfDate": "2026-12-27",
   "version": "1.0.0",
   "horizonYears": 3,
   "sources": [
@@ -468,7 +468,7 @@
           "pay_date": null,
           "projection_expires_date": "2027-02-24",
           "source": "projection",
-          "confidence": 0.834,
+          "confidence": 0.835,
           "basis": "Held flat at the latest declared rate, with a 9.7% annual raise applied each Nov"
         },
         {
@@ -516,7 +516,7 @@
           "pay_date": null,
           "projection_expires_date": "2028-02-24",
           "source": "projection",
-          "confidence": 0.734,
+          "confidence": 0.735,
           "basis": "Held flat at the latest declared rate, with a 9.7% annual raise applied each Nov"
         },
         {
@@ -552,7 +552,7 @@
           "pay_date": null,
           "projection_expires_date": "2028-11-27",
           "source": "projection",
-          "confidence": 0.666,
+          "confidence": 0.667,
           "basis": "Held flat at the latest declared rate, with a 9.7% annual raise applied each Nov"
         },
         {
@@ -576,7 +576,7 @@
           "pay_date": null,
           "projection_expires_date": "2029-05-23",
           "source": "projection",
-          "confidence": 0.626,
+          "confidence": 0.627,
           "basis": "Held flat at the latest declared rate, with a 9.7% annual raise applied each Nov"
         },
         {
@@ -588,7 +588,7 @@
           "pay_date": null,
           "projection_expires_date": "2029-08-24",
           "source": "projection",
-          "confidence": 0.606,
+          "confidence": 0.607,
           "basis": "Held flat at the latest declared rate, with a 9.7% annual raise applied each Nov"
         },
         {
@@ -1142,7 +1142,7 @@
           "pay_date_estimated": true,
           "projection_expires_date": "2027-07-16",
           "source": "projection",
-          "confidence": 0.817,
+          "confidence": 0.818,
           "basis": "Jul 2026 distribution of $0.6950/share grown +0.7%/yr"
         },
         {
@@ -1168,7 +1168,7 @@
           "pay_date_estimated": true,
           "projection_expires_date": "2027-12-27",
           "source": "projection",
-          "confidence": 0.735,
+          "confidence": 0.736,
           "basis": "Dec 2026 distribution of $0.8410/share grown +0.7%/yr"
         },
         {
@@ -1181,7 +1181,7 @@
           "pay_date_estimated": true,
           "projection_expires_date": "2028-04-13",
           "source": "projection",
-          "confidence": 0.671,
+          "confidence": 0.672,
           "basis": "Apr 2026 distribution of $0.6680/share grown +0.7%/yr"
         },
         {
@@ -1194,7 +1194,7 @@
           "pay_date_estimated": true,
           "projection_expires_date": "2028-07-17",
           "source": "projection",
-          "confidence": 0.719,
+          "confidence": 0.72,
           "basis": "Jul 2026 distribution of $0.6950/share grown +0.7%/yr"
         },
         {
