@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-27T18:09:22+00:00",
-  "asOfDate": "2026-12-27",
+  "generatedAt": "2026-12-28T22:37:18+00:00",
+  "asOfDate": "2026-12-28",
   "version": "1.0.0",
   "horizonYears": 3,
   "sources": [
@@ -16,12 +16,12 @@
       "name": "Microsoft Corporation",
       "kind": "equity",
       "notes": "Declares ~3 months ahead. Historically raises the dividend with the September declaration (first raised payment has a November ex-date).",
-      "price": 466.63,
+      "price": 463.73,
       "currency": "USD",
       "cadence": "quarterly",
       "cadenceDays": 91,
       "trailing12m": 3.71,
-      "yieldPct": 0.7951,
+      "yieldPct": 0.8,
       "growthRate": 0.10219,
       "warnings": [
         "No pay dates were available for this symbol, so rows show the ex-date instead."
@@ -564,7 +564,7 @@
           "pay_date": null,
           "projection_expires_date": "2029-02-23",
           "source": "projection",
-          "confidence": 0.646,
+          "confidence": 0.647,
           "basis": "Held flat at the latest declared rate, with a 9.7% annual raise applied each Nov"
         },
         {
@@ -610,12 +610,12 @@
       "name": "Fidelity 500 Index Fund",
       "kind": "fund",
       "notes": "Income distributions in Apr/Jul/Oct/Dec. Yahoo folds any capital-gain distribution into the same stream.",
-      "price": 258.01,
+      "price": 257.6,
       "currency": "USD",
       "cadence": "quarterly",
       "cadenceDays": 91,
       "trailing12m": 2.917,
-      "yieldPct": 1.1306,
+      "yieldPct": 1.1324,
       "growthRate": 0.0071,
       "warnings": [
         "No published upcoming distribution was found in the available fund feeds. Future rows are projections until you add the published figure to config/announced.json or a source reports it.",
@@ -1129,7 +1129,7 @@
           "pay_date_estimated": true,
           "projection_expires_date": "2027-04-13",
           "source": "projection",
-          "confidence": 0.763,
+          "confidence": 0.764,
           "basis": "Apr 2026 distribution of $0.6680/share grown +0.7%/yr"
         },
         {
@@ -1282,12 +1282,12 @@
       "name": "Fidelity Total Market Index Fund",
       "kind": "fund",
       "notes": "Income distributions in Apr and Dec; December typically also carries the capital-gain distribution.",
-      "price": 203.05,
+      "price": 202.7,
       "currency": "USD",
       "cadence": "semiannual",
       "cadenceDays": 182,
       "trailing12m": 2.153,
-      "yieldPct": 1.0603,
+      "yieldPct": 1.0622,
       "growthRate": 0.01932,
       "warnings": [
         "No published upcoming distribution was found in the available fund feeds. Future rows are projections until you add the published figure to config/announced.json or a source reports it.",
@@ -1602,7 +1602,7 @@
           "pay_date_estimated": true,
           "projection_expires_date": "2028-12-27",
           "source": "projection",
-          "confidence": 0.37,
+          "confidence": 0.371,
           "basis": "Dec 2026 distribution of $1.9890/share grown +1.9%/yr"
         },
         {
