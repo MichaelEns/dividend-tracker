@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-31T19:58:29+00:00",
-  "asOfDate": "2026-12-31",
+  "generatedAt": "2027-01-01T19:59:14+00:00",
+  "asOfDate": "2027-01-01",
   "version": "1.0.0",
   "horizonYears": 3,
   "sources": [
@@ -16,12 +16,12 @@
       "name": "Microsoft Corporation",
       "kind": "equity",
       "notes": "Declares ~3 months ahead. Historically raises the dividend with the September declaration (first raised payment has a November ex-date).",
-      "price": 455.765,
+      "price": 457.31,
       "currency": "USD",
       "cadence": "quarterly",
       "cadenceDays": 91,
       "trailing12m": 3.71,
-      "yieldPct": 0.814,
+      "yieldPct": 0.8113,
       "growthRate": 0.10219,
       "warnings": [
         "No pay dates were available for this symbol, so rows show the ex-date instead."
@@ -492,7 +492,7 @@
           "pay_date": null,
           "projection_expires_date": "2027-08-25",
           "source": "projection",
-          "confidence": 0.784,
+          "confidence": 0.785,
           "basis": "Held flat at the latest declared rate, with a 9.7% annual raise applied each Nov"
         },
         {
@@ -564,7 +564,7 @@
           "pay_date": null,
           "projection_expires_date": "2029-02-23",
           "source": "projection",
-          "confidence": 0.647,
+          "confidence": 0.648,
           "basis": "Held flat at the latest declared rate, with a 9.7% annual raise applied each Nov"
         },
         {
@@ -588,7 +588,7 @@
           "pay_date": null,
           "projection_expires_date": "2029-08-24",
           "source": "projection",
-          "confidence": 0.607,
+          "confidence": 0.608,
           "basis": "Held flat at the latest declared rate, with a 9.7% annual raise applied each Nov"
         },
         {
@@ -610,14 +610,15 @@
       "name": "Fidelity 500 Index Fund",
       "kind": "fund",
       "notes": "Income distributions in Apr/Jul/Oct/Dec. Yahoo folds any capital-gain distribution into the same stream.",
-      "price": 254.57,
+      "price": 252.31,
       "currency": "USD",
       "cadence": "quarterly",
       "cadenceDays": 91,
       "trailing12m": 2.917,
-      "yieldPct": 1.1459,
+      "yieldPct": 1.1561,
       "growthRate": 0.0071,
       "warnings": [
+        "Could not check Fidelity for published distributions: Fidelity distribution table columns were not recognized",
         "No published upcoming distribution was found in the available fund feeds. Future rows are projections until you add the published figure to config/announced.json or a source reports it.",
         "Historical Yahoo distributions may fold capital gains into income. Published Fidelity distributions retain separate income and capital gains.",
         "Some historical or projected pay dates are estimated as the next business day after the ex-date. Published Fidelity or manually entered pay dates take precedence."
@@ -1090,7 +1091,8 @@
           "status": "paid",
           "kind": "income",
           "pay_date": "2026-04-13",
-          "source": "https://institutional.fidelity.com/app/tabbed/products/FIIS_SP9_DPL6.html?navId=324"
+          "pay_date_estimated": true,
+          "source": "Yahoo Finance"
         },
         {
           "symbol": "FXAIX",
@@ -1099,7 +1101,8 @@
           "status": "paid",
           "kind": "income",
           "pay_date": "2026-07-13",
-          "source": "https://institutional.fidelity.com/app/tabbed/products/FIIS_SP9_DPL6.html?navId=324"
+          "pay_date_estimated": true,
+          "source": "Yahoo Finance"
         },
         {
           "symbol": "FXAIX",
@@ -1108,7 +1111,8 @@
           "status": "paid",
           "kind": "income",
           "pay_date": "2026-10-05",
-          "source": "https://institutional.fidelity.com/app/tabbed/products/FIIS_SP9_DPL6.html?navId=324"
+          "pay_date_estimated": true,
+          "source": "Yahoo Finance"
         },
         {
           "symbol": "FXAIX",
@@ -1117,7 +1121,8 @@
           "status": "paid",
           "kind": "income",
           "pay_date": "2026-12-21",
-          "source": "https://institutional.fidelity.com/app/tabbed/products/FIIS_SP9_DPL6.html?navId=324"
+          "pay_date_estimated": true,
+          "source": "Yahoo Finance"
         },
         {
           "symbol": "FXAIX",
@@ -1129,7 +1134,7 @@
           "pay_date_estimated": true,
           "projection_expires_date": "2027-04-13",
           "source": "projection",
-          "confidence": 0.764,
+          "confidence": 0.765,
           "basis": "Apr 2026 distribution of $0.6680/share grown +0.7%/yr"
         },
         {
@@ -1282,14 +1287,15 @@
       "name": "Fidelity Total Market Index Fund",
       "kind": "fund",
       "notes": "Income distributions in Apr and Dec; December typically also carries the capital-gain distribution.",
-      "price": 200.26,
+      "price": 198.51,
       "currency": "USD",
       "cadence": "semiannual",
       "cadenceDays": 182,
       "trailing12m": 2.153,
-      "yieldPct": 1.0751,
+      "yieldPct": 1.0846,
       "growthRate": 0.01932,
       "warnings": [
+        "Could not check Fidelity for published distributions: Fidelity distribution table columns were not recognized",
         "No published upcoming distribution was found in the available fund feeds. Future rows are projections until you add the published figure to config/announced.json or a source reports it.",
         "Historical Yahoo distributions may fold capital gains into income. Published Fidelity distributions retain separate income and capital gains.",
         "Some historical or projected pay dates are estimated as the next business day after the ex-date. Published Fidelity or manually entered pay dates take precedence."
@@ -1542,7 +1548,8 @@
           "status": "paid",
           "kind": "income",
           "pay_date": "2026-04-13",
-          "source": "https://institutional.fidelity.com/app/tabbed/products/FIIS_SP9_DPL6.html?navId=324"
+          "pay_date_estimated": true,
+          "source": "Yahoo Finance"
         },
         {
           "symbol": "FSKAX",
@@ -1551,7 +1558,8 @@
           "status": "paid",
           "kind": "income",
           "pay_date": "2026-12-21",
-          "source": "https://institutional.fidelity.com/app/tabbed/products/FIIS_SP9_DPL6.html?navId=324"
+          "pay_date_estimated": true,
+          "source": "Yahoo Finance"
         },
         {
           "symbol": "FSKAX",
@@ -1576,7 +1584,7 @@
           "pay_date_estimated": true,
           "projection_expires_date": "2027-12-28",
           "source": "projection",
-          "confidence": 0.421,
+          "confidence": 0.422,
           "basis": "Dec 2026 distribution of $1.9890/share grown +1.9%/yr"
         },
         {
@@ -1628,7 +1636,7 @@
           "pay_date_estimated": true,
           "projection_expires_date": "2029-12-27",
           "source": "projection",
-          "confidence": 0.326,
+          "confidence": 0.327,
           "basis": "Dec 2026 distribution of $1.9890/share grown +1.9%/yr"
         }
       ]
